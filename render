@@ -1,6 +1,7 @@
 services:
 
 type: web
+<<<<<<< HEAD
 name: vineyard-maritime
 runtime: python
 buildCommand: pip install -r requirements.txt
@@ -15,11 +16,36 @@ generateValue: true
 
 key: ADMIN_USERNAME
 value: admin
+=======
+name: house-of-crypto-puredgetrade
+runtime: python
+plan: free
+buildCommand: pip install -r requirements.txt
+startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+envVars:
+
+key: PYTHON_VERSION
+value: "3.11.9"
+
+key: SECRET_KEY
+generateValue: true
+
+key: ADMIN_EMAIL
+value: admin@houseofcryptopuredge.com
+>>>>>>> 8a73d7c1e3d111ee1ecd2a822039560eada2307a
 
 key: ADMIN_PASSWORD
 sync: false
 
+<<<<<<< HEAD
 key: DATABASE_URL
 sync: false
 
 
+=======
+key: ADMIN_ACCESS_KEY
+sync: false
+
+key: ADMIN_GATE_TOKEN
+value: hoc-vault
+>>>>>>> 8a73d7c1e3d111ee1ecd2a822039560eada2307a

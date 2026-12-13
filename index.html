@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -161,10 +162,156 @@
                 <a href="admin.html" class="text-xs font-semibold tracking-wider uppercase text-slate-200 hover:text-amber-300 transition flex items-center gap-2 border border-white/10 hover:border-amber-300/40 px-3.5 py-2 rounded-lg bg-white/[0.02]">
                     <i class="fa-solid fa-key text-[11px] text-amber-300"></i> Command Desk
                 </a>
+=======
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The House of Crypto_PuredgeTrade | Sovereign Wealth &amp; Digital Asset Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            950: '#030816',
+                            900: '#07112b',
+                            800: '#0d1e47',
+                            gold: '#f59e0b',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        @keyframes slowOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes reverseOrbit {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        .orbit-ring {
+            animation: slowOrbit 11s linear infinite;
+        }
+        .orbit-ring-reverse {
+            animation: reverseOrbit 7s linear infinite;
+        }
+        .crown-float {
+            animation: crownFloat 2.4s ease-in-out infinite;
+        }
+        .luxury-panel {
+            background: linear-gradient(145deg, rgba(13, 30, 71, 0.72), rgba(7, 17, 43, 0.94));
+            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(251, 191, 36, 0.14);
+        }
+        .luxury-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        .luxury-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -16px rgba(245, 158, 11, 0.18);
+        }
+    </style>
+</head>
+<body class="bg-brand-950 text-slate-100 font-sans antialiased selection:bg-amber-400 selection:text-brand-950">
+
+    <!-- Welcome Loading Screen -->
+    <div id="welcomeLoader" class="fixed inset-0 z-50 bg-brand-950 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
+        <div class="relative w-28 h-28 rounded-full bg-brand-900 border border-amber-400/40 flex items-center justify-center mb-5 shadow-2xl">
+            <span class="orbit-ring absolute inset-0 rounded-full border-2 border-dashed border-amber-400/80"></span>
+            <div class="relative z-10 flex flex-col items-center leading-none">
+                <i class="fa-solid fa-crown crown-float text-amber-300 text-lg -mb-1"></i>
+                <i class="fa-solid fa-coins text-3xl text-amber-400"></i>
+            </div>
+        </div>
+        <p class="text-[11px] uppercase tracking-[0.25em] text-amber-300 font-extrabold">Sovereign Digital Asset Treasury</p>
+        <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-2">
+            THE HOUSE OF <span class="text-amber-400">CRYPTO</span>_PUREDGETRADE
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2">Preparing live market valuations, wealth tiers, and investor accounts...</p>
+        <button type="button" onclick="dismissWelcomeLoader()" class="mt-5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-amber-200 transition">
+            Enter Platform
+        </button>
+    </div>
+
+    <!-- Top Market Ticker & Concierge Bar -->
+    <div class="bg-brand-900/95 border-b border-slate-800/90 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4 text-slate-300">
+                <a href="https://wa.me/17623540698" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition font-semibold">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i>+1 7623540698
+                </a>
+                <a href="#support-concierge" class="hover:text-amber-300 transition">
+                    <i class="fa-solid fa-envelope text-amber-400 mr-1"></i>support@houseofcryptopuredge.com
+                </a>
+            </div>
+            <div id="liveMarketTicker" class="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+                <span class="text-emerald-400">BTC/USD $98,450.00 (+2.84%)</span>
+                <span class="text-sky-300">ETH/USD $3,620.40 (+3.12%)</span>
+                <span class="text-amber-300">CRO/USD $0.1850 (+5.40%)</span>
+                <span class="text-purple-300">SOL/USD $218.75 (+4.65%)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-40 bg-brand-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="#hero-carousel" class="flex items-center gap-3 shrink-0">
+                <div class="relative w-12 h-12 rounded-full bg-brand-900 border border-amber-400/50 flex items-center justify-center shadow-lg overflow-hidden">
+                    <span class="orbit-ring absolute inset-0.5 rounded-full border-2 border-dashed border-amber-400/85"></span>
+                    <span class="orbit-ring-reverse absolute inset-2 rounded-full border border-cyan-300/65"></span>
+                    <div class="relative z-10 flex flex-col items-center justify-center leading-none">
+                        <i class="fa-solid fa-crown crown-float text-amber-300 text-[10px] -mb-0.5"></i>
+                        <i class="fa-solid fa-coins text-base text-amber-400"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="font-display font-extrabold text-sm sm:text-base tracking-tight text-white">
+                        THE HOUSE OF <span class="text-amber-400">CRYPTO</span>
+                    </div>
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">_PuredgeTrade</div>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-5 text-xs font-bold uppercase tracking-wider text-slate-300">
+                <a href="#hero-carousel" class="hover:text-amber-400 transition">Slides</a>
+                <a href="#teaching-banners" class="hover:text-amber-400 transition">New Teaching</a>
+                <a href="#inspiring-banners" class="hover:text-amber-400 transition">New Inspiration</a>
+                <a href="#plans" class="hover:text-amber-400 transition">Investment Tiers</a>
+                <a href="#testimonials" class="hover:text-amber-400 transition">Stories</a>
+                <a href="#client-dashboard" class="hover:text-amber-400 transition">Portfolio</a>
+                <a href="#about-us" class="hover:text-amber-400 transition">About Us</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="openAuthModal('login')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                    Sign In
+                </button>
+                <button type="button" onclick="openAuthModal('register')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider shadow-lg transition">
+                    Create Account
+                </button>
+>>>>>>> 8a73d7c1e3d111ee1ecd2a822039560eada2307a
             </div>
         </div>
     </header>
 
+<<<<<<< HEAD
     <!-- Consignment Access Gateway -->
     <main id="authGateway" class="w-full max-w-lg my-auto pt-32 pb-12 px-5 mx-auto z-10">
         <div class="luxury-card gold-border rounded-3xl p-8 sm:p-10 relative overflow-hidden">
@@ -556,10 +703,645 @@
                         }">
                         D${ev.day} • ${ev.date}
                     </button>
+=======
+    <!-- Official Spotlight Crypto.com Banner -->
+    <section id="cryptocom-spotlight" class="bg-brand-900/70 border-b border-slate-800/90 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800/90 to-brand-900 border border-amber-400/25 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 shadow-xl">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                            <i class="fa-solid fa-shield-check"></i> Official Spotlight Crypto.com
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            <i class="fa-solid fa-rotate orbit-ring"></i> Rotating Badge Verified
+                        </span>
+                    </div>
+                    <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">
+                        Deep Liquidity Routing, CRO Spot Settlement &amp; Institutional Custody Standards
+                    </h2>
+                    <p class="text-xs text-slate-300">
+                        CRO • BTC • ETH • USDT treasury routing paired with clear daily yield cycles and full principal return at tier completion.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <button type="button" onclick="selectPlan('GOLD', 25000)" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">
+                        Explore Gold Tier
+                    </button>
+                    <button type="button" onclick="openAuthModal('register')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                        Open Investor Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hero Showcase Carousel -->
+    <section id="hero-carousel" class="relative py-10 sm:py-14 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left Feature Card -->
+                <div class="lg:col-span-3 rounded-3xl bg-brand-900/90 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                            Executive Classroom &amp; Desks
+                        </span>
+                        <div class="h-40 rounded-2xl overflow-hidden border border-slate-800 bg-brand-950">
+                            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80" alt="Real-life wealth classroom and executive desks" class="w-full h-full object-cover" />
+                        </div>
+                        <h2 class="font-display text-lg font-extrabold text-white">Live Cohort Desks &amp; Wealth Mentorship</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Investors at dedicated executive desks studying spot liquidity, accumulation tiers, and disciplined compounding with our leadership team.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-amber-300">
+                        <span>Spot • Yield • Custody</span>
+                        <a href="#plans" class="hover:underline">Tiers →</a>
+                    </div>
+                </div>
+
+                <!-- Center Active Slide -->
+                <div id="heroSlideStage" class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-brand-900 via-brand-900 to-brand-800 border border-amber-400/35 p-6 sm:p-8 shadow-2xl flex flex-col justify-between">
+                    <div id="heroSlideContent" class="grid md:grid-cols-12 gap-6 items-center"></div>
+
+                    <div class="mt-6 pt-5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="prevHeroSlide()" aria-label="Previous slide" class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-amber-400 hover:text-brand-950 text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <button type="button" onclick="nextHeroSlide()" aria-label="Next slide" class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-amber-400 hover:text-brand-950 text-white flex items-center justify-center transition">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                            <span id="heroSlideCounter" class="ml-2 text-xs font-semibold text-slate-300">Portfolio Showcase 1 of 7</span>
+                        </div>
+                        <div id="heroSlideDots" class="flex items-center gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Right Feature Card -->
+                <div class="lg:col-span-3 rounded-3xl bg-brand-900/90 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            Private Wealth Suite
+                        </span>
+                        <div class="h-40 rounded-2xl overflow-hidden border border-slate-800 bg-brand-950">
+                            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" alt="Luxury private wealth boardroom" class="w-full h-full object-cover" />
+                        </div>
+                        <h2 class="font-display text-lg font-extrabold text-white">Generational Capital &amp; Yield</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Structured multi-day treasury tiers designed around patient capital allocation, daily yield settlements, and principal protection.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-300">
+                        <span>Daily Yield • Principal Return</span>
+                        <a href="#client-dashboard" class="hover:underline">Portfolio →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Treasury & Investor Metrics Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="luxury-card rounded-2xl bg-brand-900/85 border border-amber-400/15 hover:border-amber-400/40 p-5">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Quarterly Capital Flow</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">$684.5M+</div>
+                    <div class="text-xs text-slate-300 mt-1">Active Treasury Allocations</div>
+                </div>
+                <div class="luxury-card rounded-2xl bg-brand-900/85 border border-amber-400/15 hover:border-amber-400/40 p-5">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Global Investors</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">64,820+</div>
+                    <div class="text-xs text-slate-300 mt-1">UK &amp; International Portfolios</div>
+                </div>
+                <div class="luxury-card rounded-2xl bg-brand-900/85 border border-amber-400/15 hover:border-amber-400/40 p-5">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Settlement Reliability</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">99.99%</div>
+                    <div class="text-xs text-slate-300 mt-1">24h Yield &amp; Tier Cycles</div>
+                </div>
+                <div class="luxury-card rounded-2xl bg-brand-900/85 border border-amber-400/15 hover:border-amber-400/40 p-5">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Investor Wealth Distributed</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">$192.4M</div>
+                    <div class="text-xs text-slate-300 mt-1">Compounding Tier Rewards</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Teaching & Chief Programs -->
+    <section id="teaching-banners" class="py-14 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Executive Education &amp; Leadership</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Live Classroom, CEO Desk &amp; Chief Leader Honors</h2>
+                </div>
+                <button type="button" onclick="openAuthModal('register')" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">
+                    Join Next Cohort
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="rounded-3xl bg-brand-900 border border-slate-800 overflow-hidden flex flex-col">
+                    <div class="h-48 bg-brand-950 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" alt="Live classroom with real people at executive desks" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="p-6 space-y-2.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Live Classroom &amp; Office Desks</span>
+                        <h3 class="font-display text-lg font-extrabold text-white">Real-Life Wealth &amp; Allocation Desks</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Dedicated desk sessions where investors learn spot accumulation, capital preservation, and structured position sizing in real time.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-brand-900 border border-amber-400/35 overflow-hidden flex flex-col shadow-xl">
+                    <div class="h-48 bg-brand-950 overflow-hidden">
+                        <img src="/assets/ceo-banner.jpg" alt="Chief Executive Investor and Program Lead (CEO) — The House of Crypto" class="w-full h-full object-cover object-top" />
+                    </div>
+                    <div class="p-6 space-y-2.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Chief Executive Investor &amp; Program Lead (CEO)</span>
+                        <h3 class="font-display text-lg font-extrabold text-white">Chief Executive Investor &amp; Program Lead (CEO) — Teaching How to Build Wealth on The House of Crypto</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Breaking down how everyday investors build lasting wealth through structured risk sizing, disciplined entries, and clear wealth tiers on The House of Crypto.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl bg-brand-900 border border-slate-800 overflow-hidden flex flex-col">
+                    <div class="h-48 bg-brand-950 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80" alt="Chief Leader Program Graduation celebration" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="p-6 space-y-2.5 flex-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-300">Haro • Chief Leader Graduation</span>
+                        <h3 class="font-display text-lg font-extrabold text-white">Countdown to Chief Programs &amp; Honors</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Haro leads the countdown to our Chief Programs and celebrates Chief Leader Program graduates stepping into senior wealth leadership.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dedicated CEO Wealth Teaching Spotlight Card -->
+            <div class="luxury-panel rounded-3xl border border-amber-400/35 p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-4">
+                    <div class="h-56 rounded-2xl overflow-hidden border border-amber-400/25 bg-brand-950">
+                        <img src="/assets/ceo-banner.jpg" alt="Chief Executive Investor and Program Lead (CEO) — The House of Crypto" class="w-full h-full object-cover object-top" />
+                    </div>
+                </div>
+                <div class="lg:col-span-8 space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                        Chief Executive Investor &amp; Program Lead (CEO) • The House of Crypto
+                    </span>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                        Chief Executive Investor &amp; Program Lead (CEO) — Teaching How to Build Wealth on The House of Crypto
+                    </h3>
+                    <p class="text-sm text-slate-200 leading-relaxed bg-brand-950/75 border border-slate-800 rounded-2xl p-4">
+                        “As Chief Executive Investor &amp; Program Lead (CEO) of The House of Crypto, I teach how investors build lasting wealth through structured risk sizing, disciplined entries, and patient compounding across every tier.”
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button type="button" onclick="openStoryModal('ceo-leadership')" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">
+                            Read CEO Wealth Teaching
+                        </button>
+                        <button type="button" onclick="openAuthModal('register')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                            Start With The House of Crypto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Inspiration & Conviction -->
+    <section id="inspiring-banners" class="py-12 border-b border-slate-800/80 bg-brand-900/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6">
+            <div class="rounded-3xl bg-brand-900 border border-amber-400/25 p-6 space-y-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Wealth Conviction</span>
+                <h3 class="font-display text-xl font-extrabold text-white">Patience Turns Volatility Into Lasting Equity</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    True wealth compounds when capital stays anchored to disciplined tiers rather than reacting to short-term noise.
+                </p>
+            </div>
+            <div class="rounded-3xl bg-brand-900 border border-emerald-400/25 p-6 space-y-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Investor Legacy</span>
+                <h3 class="font-display text-xl font-extrabold text-white">Transparent Cycles &amp; Dignified Settlements</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Every tier outlines clear daily yield percentages, contract durations, and full principal return at cycle completion.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Investment Tiers & Live Yield Simulator -->
+    <section id="plans" class="py-16 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Structured Wealth Tiers</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white">Choose Your Investment Tier</h2>
+                <p class="text-sm text-slate-300">
+                    Select a tier below to project daily compounding yield and total return including principal.
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="rounded-3xl bg-brand-900 border border-slate-800 p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Starter Tier</div>
+                        <div class="font-display text-3xl font-extrabold text-amber-400 mt-1">20% <span class="text-sm text-slate-300 font-semibold">/ day</span></div>
+                        <p class="text-xs text-slate-300 mt-2">5-Day Cycle • $200 – $4,999 • Full principal returned at maturity.</p>
+                    </div>
+                    <button type="button" onclick="selectPlan('STARTER', 1000)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-brand-950 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                        Select Starter
+                    </button>
+                </div>
+
+                <div class="rounded-3xl bg-brand-900 border border-slate-800 p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Silver Tier</div>
+                        <div class="font-display text-3xl font-extrabold text-amber-400 mt-1">25% <span class="text-sm text-slate-300 font-semibold">/ day</span></div>
+                        <p class="text-xs text-slate-300 mt-2">7-Day Cycle • $5,000 – $19,999 • Full principal returned at maturity.</p>
+                    </div>
+                    <button type="button" onclick="selectPlan('SILVER', 7500)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-brand-950 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                        Select Silver
+                    </button>
+                </div>
+
+                <div class="rounded-3xl bg-brand-900 border-2 border-amber-400 p-6 flex flex-col justify-between space-y-5 shadow-xl">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Gold Tier • Most Popular</div>
+                        <div class="font-display text-3xl font-extrabold text-amber-400 mt-1">35% <span class="text-sm text-slate-300 font-semibold">/ day</span></div>
+                        <p class="text-xs text-slate-300 mt-2">7-Day Cycle • $20,000 – $49,999 • Full principal returned at maturity.</p>
+                    </div>
+                    <button type="button" onclick="selectPlan('GOLD', 25000)" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">
+                        Select Gold
+                    </button>
+                </div>
+
+                <div class="rounded-3xl bg-brand-900 border border-slate-800 p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Platinum Tier</div>
+                        <div class="font-display text-3xl font-extrabold text-amber-400 mt-1">50% <span class="text-sm text-slate-300 font-semibold">/ day</span></div>
+                        <p class="text-xs text-slate-300 mt-2">10-Day Cycle • $50,000 – $250,000 • Full principal returned at maturity.</p>
+                    </div>
+                    <button type="button" onclick="selectPlan('PLATINUM', 60000)" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-brand-950 text-white text-xs font-extrabold uppercase tracking-wider transition">
+                        Select Platinum
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Yield Projection Box -->
+            <div id="tierWalletCheckout" class="luxury-panel rounded-3xl border border-amber-400/25 p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <h3 class="font-display text-xl font-extrabold text-white">Tier Return Calculator</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="simPlanSelect" class="block text-xs font-bold text-slate-300 mb-1">Investment Tier</label>
+                            <select id="simPlanSelect" onchange="updateSimulator()" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white">
+                                <option value="STARTER">Starter (20% daily • 5 days)</option>
+                                <option value="SILVER">Silver (25% daily • 7 days)</option>
+                                <option value="GOLD" selected>Gold (35% daily • 7 days)</option>
+                                <option value="PLATINUM">Platinum (50% daily • 10 days)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="simAmountInput" class="block text-xs font-bold text-slate-300 mb-1">Allocation Amount (USD)</label>
+                            <input id="simAmountInput" type="number" min="200" max="250000" step="100" value="25000" oninput="updateSimulator()" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 rounded-2xl bg-brand-950 border border-amber-400/30 p-5 space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400"><span>Daily Yield:</span><span id="simDailyProfit" class="font-bold text-emerald-400">$8,750.00</span></div>
+                    <div class="flex justify-between text-xs text-slate-400"><span>Total Cycle Profit:</span><span id="simTotalProfit" class="font-bold text-amber-300">$61,250.00</span></div>
+                    <div class="flex justify-between text-sm text-white pt-2 border-t border-slate-800 font-extrabold"><span>Projected Total + Principal:</span><span id="simFinalPayout" class="text-amber-400">$86,250.00</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Investor Stories & Testimonies -->
+    <section id="testimonials" class="py-16 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Investor Testimonies &amp; Milestones</span>
+                    <h2 class="font-display text-3xl font-extrabold text-white mt-1">Stories From Our Wealth Community</h2>
+                </div>
+                <p class="text-xs text-slate-400">Click any story card to read the full written testimony.</p>
+            </div>
+
+            <div id="testimonialsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Client Portfolio Overview -->
+    <section id="client-dashboard" class="py-14 border-b border-slate-800/80 bg-brand-900/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 rounded-3xl bg-brand-900 border border-slate-800 p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+            <div class="space-y-1">
+                <span id="dashboardStatusBadge" class="inline-block px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+                    Session Locked • Guest View
+                </span>
+                <h2 id="dashUserName" class="font-display text-2xl font-extrabold text-white mt-1">Investor Portfolio</h2>
+                <p id="dashUserEmail" class="text-xs text-slate-400">Sign in or create an account to view live balances and tier activity.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-6">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Wallet Balance</div>
+                    <div id="dashBalance" class="font-display text-2xl font-extrabold text-emerald-400">$0.00</div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="openAuthModal('login')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">
+                        Account Access
+                    </button>
+                    <button type="button" onclick="logoutClient()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition">
+                        Lock Session
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us & Concierge Support -->
+    <footer id="about-us" class="py-14 bg-brand-950">
+        <div id="support-concierge" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 text-xs text-slate-300">
+            <div class="space-y-2">
+                <h3 class="font-display text-base font-extrabold text-white">The House of Crypto_PuredgeTrade</h3>
+                <p class="leading-relaxed text-slate-400">
+                    Serving UK and international digital asset investors with structured wealth tiers, disciplined capital management, and responsive portfolio support.
+                </p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-extrabold uppercase tracking-wider text-amber-400">Investor Concierge</h4>
+                <p>WhatsApp Desk: <a href="https://wa.me/17623540698" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-bold">+1 7623540698</a></p>
+                <p>Client Desk Email: <span class="text-white font-semibold">support@houseofcryptopuredge.com</span></p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-extrabold uppercase tracking-wider text-amber-400">Risk &amp; Capital Notice</h4>
+                <p class="text-slate-400 leading-relaxed">
+                    Digital asset markets carry price volatility and tier terms. Always review allocation limits and verify wallet networks before transferring funds.
+                </p>
+                <p class="text-slate-500 pt-1">© <span id="yearSpan">2026</span> The House of Crypto_PuredgeTrade. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const HERO_SLIDES = [
+            {
+                badge: 'BRENDA W. • CHIEF LEADER & GOLD TIER',
+                title: 'Brenda W. — London, UK Wealth Spotlight',
+                subtitle: 'Disciplined portfolio allocation and steady compounding across structured wealth cycles.',
+                image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80',
+                ctaLabel: 'Explore Wealth Tiers',
+                ctaTarget: '#plans',
+                highlight: 'Gold Tier Circle',
+            },
+            {
+                badge: 'HARO • CHIEF PROGRAMS & GRADUATION',
+                title: 'Haro Leading Countdown to Chief Programs',
+                subtitle: 'Celebrating our Chief Leader Program graduation milestones and senior leadership honors.',
+                image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80',
+                ctaLabel: 'Read Member Stories',
+                ctaTarget: '#testimonials',
+                highlight: 'Chief Program Honors',
+            },
+            {
+                badge: 'LIVE CLASSROOM & OFFICE DESKS',
+                title: 'Real-Life Classroom & Executive Desks',
+                subtitle: 'Dedicated desks and real-life cohorts studying digital asset allocation and wealth discipline.',
+                image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80',
+                ctaLabel: 'Open Portfolio',
+                ctaTarget: '#client-dashboard',
+                highlight: 'Live Desk Mentorship',
+            },
+            {
+                badge: 'YOUTUBE WEALTH CREATOR & ANALYST',
+                title: 'YouTuber Market Commentary & Community',
+                subtitle: 'Crypto video breakdowns, market cycles, and education from our featured YouTuber.',
+                image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+                ctaLabel: 'Read Member Stories',
+                ctaTarget: '#testimonials',
+                highlight: 'YouTuber Spotlight',
+            },
+            {
+                badge: 'CHIEF EXECUTIVE INVESTOR & PROGRAM LEAD',
+                title: 'CEO Wealth Leadership & Vision',
+                subtitle: 'Building enduring digital asset wealth through structured tiers and patient execution.',
+                image: '/assets/ceo-banner.jpg',
+                ctaLabel: 'Create Account',
+                ctaTarget: 'auth:register',
+                highlight: 'CEO Wealth Desk',
+            },
+            {
+                badge: 'ALLEN BRANCO • LONG-TERM MEMBER',
+                title: 'Upcoming Withdrawal Milestone: $90,709.00',
+                subtitle: 'Long-term portfolio growth prepared for upcoming settlement after disciplined cycles.',
+                image: '',
+                ctaLabel: 'Read Full Testimony',
+                ctaTarget: '#testimonials',
+                highlight: '$90,709.00 Upcoming',
+            },
+            {
+                badge: 'PRIVATE TREASURY BOARDROOM',
+                title: 'Sovereign Tier Growth & Principal Return',
+                subtitle: 'Starter, Silver, Gold, and Platinum tiers engineered for clarity and consistency.',
+                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+                ctaLabel: 'Sign In',
+                ctaTarget: 'auth:login',
+                highlight: '4 Structured Tiers',
+            },
+        ];
+
+        const STORIES_DATA = [
+            {
+                id: 'ceo-leadership',
+                name: 'Chief Executive Investor & Program Lead (CEO)',
+                role: 'CEO • Teaching How to Build Wealth on The House of Crypto',
+                tag: 'CEO WEALTH TEACHING STORY',
+                image: '/assets/ceo-banner.jpg',
+                quote: '“As Chief Executive Investor & Program Lead (CEO) of The House of Crypto, I teach how investors build lasting wealth through structured risk sizing and disciplined entries.”',
+                fullStory: 'Chief Executive Investor & Program Lead (CEO) — Teaching How to Build Wealth on The House of Crypto: Structured risk sizing, disciplined entries, clear tier rules, and patient compounding help investors build lasting wealth across market cycles.',
+            },
+            {
+                id: 'youtuber-creator',
+                name: 'Featured Crypto YouTuber',
+                role: 'Market Educator & Content Creator • Crypto Cycle Analysis',
+                tag: 'YOUTUBER SPOTLIGHT STORY',
+                image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
+                quote: '“Following structured tiers and patient market breakdowns keeps everyday investors focused on long-term wealth rather than panic.”',
+                fullStory: 'Our featured YouTuber shares market commentary, cycle observations, and practical wealth habits for investors following The House of Crypto_PuredgeTrade.',
+            },
+            {
+                id: 'brenda-w',
+                name: 'Brenda W.',
+                role: 'London, UK • Chief Leader & Gold Tier Member',
+                tag: 'CHIEF LEADER STORY',
+                image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80',
+                quote: '“Following structured allocation rules from London helped me build calm, repeatable confidence across every wealth cycle.”',
+                fullStory: 'Brenda W. shares how staying committed to structured Gold Tier cycles and clear allocation rules from London helped her grow her portfolio steadily with confidence and composure.',
+            },
+            {
+                id: 'allen-branco',
+                name: 'Allen Branco',
+                role: 'allen@care4me.org • Long-Term Member • Total Investment to Withdraw: $90,709.00',
+                tag: 'UPCOMING WITHDRAWAL TESTIMONY',
+                textOnly: true,
+                quote: '“Testimony of upcoming withdrawal: Allen Branco (allen@care4me.org) • Total investment to withdraw: $90,709.00. Long-term membership taught me patience and clarity.”',
+                fullStory: 'Testimony of upcoming withdrawal: Name: Allen Branco | Email: allen@care4me.org | Total investment to withdraw: $90,709.00. Being a long-term member inside The House of Crypto_PuredgeTrade gave me steady patience, trust, and clear sight toward my upcoming withdrawal.',
+            },
+            {
+                id: 'haro-graduation',
+                name: 'Haro & Chief Leader Graduation',
+                role: 'Countdown to Chief Programs • Chief Leader Program Graduates',
+                tag: 'GRADUATION PHOTO STORY',
+                image: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80',
+                quote: '“Haro leads the countdown to our Chief Programs and celebrates graduates completing the Chief Leader Program.”',
+                fullStory: 'Haro leads the countdown to our Chief Programs alongside celebration photos from our Chief Leader Program graduation cohort, honoring members advancing into senior leadership.',
+            },
+        ];
+
+        const PLANS_MAP = {
+            STARTER: { daily: 0.20, days: 5 },
+            SILVER: { daily: 0.25, days: 7 },
+            GOLD: { daily: 0.35, days: 7 },
+            PLATINUM: { daily: 0.50, days: 10 },
+        };
+
+        let currentSlide = 0;
+        let autoRotateTimer = null;
+
+        function dismissWelcomeLoader() {
+            const loader = document.getElementById('welcomeLoader');
+            if (!loader) return;
+            loader.classList.add('opacity-0');
+            setTimeout(() => { loader.style.display = 'none'; }, 450);
+        }
+
+        function renderHeroSlide() {
+            const slide = HERO_SLIDES[currentSlide];
+            const stage = document.getElementById('heroSlideContent');
+            const counter = document.getElementById('heroSlideCounter');
+            const dots = document.getElementById('heroSlideDots');
+            if (!stage || !slide) return;
+
+            const actionHtml = slide.ctaTarget === 'auth:register'
+                ? `<button type="button" onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">${slide.ctaLabel}</button>`
+                : slide.ctaTarget === 'auth:login'
+                ? `<button type="button" onclick="openAuthModal('login')" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">${slide.ctaLabel}</button>`
+                : `<a href="${slide.ctaTarget}" class="inline-block px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider transition">${slide.ctaLabel}</a>`;
+
+            stage.innerHTML = `
+                <div class="md:col-span-7 space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                        ${slide.badge}
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">${slide.title}</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">${slide.subtitle}</p>
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        ${actionHtml}
+                        <span class="px-3 py-2 rounded-xl bg-brand-950/80 border border-slate-700 text-xs font-bold text-amber-300">${slide.highlight}</span>
+                    </div>
+                </div>
+                <div class="md:col-span-5">
+                    ${slide.image
+                        ? `<div class="h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-700/80 bg-brand-950">
+                                <img src="${slide.image}" alt="${slide.title}" class="w-full h-full object-cover" />
+                           </div>`
+                        : `<div class="h-56 sm:h-64 rounded-2xl border border-amber-400/25 bg-brand-950/90 p-6 flex flex-col justify-center space-y-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Written Testimony Only</span>
+                                <p class="font-display text-lg font-extrabold text-white">Allen Branco</p>
+                                <p class="text-xs text-slate-300 leading-relaxed">${slide.subtitle}</p>
+                           </div>`}
+                </div>
+            `;
+
+            if (counter) counter.textContent = `Portfolio Showcase ${currentSlide + 1} of ${HERO_SLIDES.length}`;
+            if (dots) {
+                dots.innerHTML = HERO_SLIDES.map((_, idx) => `
+                    <button type="button" onclick="goToHeroSlide(${idx})" aria-label="Go to slide ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === currentSlide ? 'w-7 bg-amber-400' : 'w-2.5 bg-slate-600 hover:bg-slate-400'}"></button>
+                `).join('');
+            }
+        }
+
+        function nextHeroSlide() {
+            currentSlide = (currentSlide + 1) % HERO_SLIDES.length;
+            renderHeroSlide();
+        }
+
+        function prevHeroSlide() {
+            currentSlide = (currentSlide - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+            renderHeroSlide();
+        }
+
+        function goToHeroSlide(idx) {
+            currentSlide = idx;
+            renderHeroSlide();
+            startHeroAutoRotate();
+        }
+
+        function startHeroAutoRotate() {
+            clearInterval(autoRotateTimer);
+            autoRotateTimer = setInterval(nextHeroSlide, 6500);
+        }
+
+        function selectPlan(planKey, defaultAmount) {
+            const sel = document.getElementById('simPlanSelect');
+            const amt = document.getElementById('simAmountInput');
+            if (sel) sel.value = planKey;
+            if (amt && defaultAmount) amt.value = defaultAmount;
+            updateSimulator();
+            scrollToSection('#tierWalletCheckout');
+        }
+
+        function updateSimulator() {
+            const sel = document.getElementById('simPlanSelect');
+            const amt = document.getElementById('simAmountInput');
+            if (!sel || !amt) return;
+            const cfg = PLANS_MAP[sel.value] || PLANS_MAP.GOLD;
+            const principal = Math.max(200, Number(amt.value || 0));
+            const daily = principal * cfg.daily;
+            const totalProfit = daily * cfg.days;
+            const totalPayout = principal + totalProfit;
+
+            const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('simDailyProfit').textContent = fmt(daily);
+            document.getElementById('simTotalProfit').textContent = fmt(totalProfit);
+            document.getElementById('simFinalPayout').textContent = fmt(totalPayout);
+        }
+
+        function renderTestimonials() {
+            const container = document.getElementById('testimonialsGrid');
+            if (!container) return;
+            container.innerHTML = STORIES_DATA.map((item) => {
+                const isAllen = item.id === 'allen-branco' || item.textOnly;
+                const tagLabel = isAllen ? 'UPCOMING WITHDRAWAL TESTIMONY' : item.tag;
+                const mediaBlock = isAllen
+                    ? `<div class="rounded-2xl bg-brand-950/90 border border-amber-400/20 px-4 py-3 mb-4 text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center justify-between">
+                            <span>Text Testimony Only</span>
+                            <span class="text-emerald-400">$90,709.00</span>
+                       </div>`
+                    : `<div class="relative h-48 rounded-2xl overflow-hidden mb-4 bg-brand-950 border border-slate-800">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                       </div>`;
+                return `
+                    <article onclick="openStoryModal('${item.id}')" class="cursor-pointer group rounded-3xl bg-brand-900/90 border border-slate-800 hover:border-amber-400/50 p-5 transition flex flex-col justify-between">
+                        <div>
+                            ${mediaBlock}
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>${tagLabel}</span>
+                            </div>
+                            <h3 class="font-display text-lg font-extrabold text-white">${item.name}</h3>
+                            <p class="text-xs text-amber-300/90 font-semibold mt-0.5">${item.role}</p>
+                            <p class="text-xs text-slate-300 mt-3 leading-relaxed">${item.quote}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-300">
+                            <span>Read Full Testimony</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </article>
+>>>>>>> 8a73d7c1e3d111ee1ecd2a822039560eada2307a
                 `;
             }).join('');
         }
 
+<<<<<<< HEAD
         function selectCheckpoint(index) {
             const scrubber = document.getElementById('transitScrubber');
             scrubber.value = index;
@@ -743,3 +1525,285 @@
     </script>
 </body>
 </html>
+=======
+        function openStoryModal(storyId) {
+            const item = STORIES_DATA.find((s) => s.id === storyId);
+            if (!item) return;
+            let modal = document.getElementById('storyTestimonyModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'storyTestimonyModal';
+                modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4';
+                modal.innerHTML = `
+                    <div class="w-full max-w-lg rounded-3xl bg-brand-900 border border-amber-400/40 p-6 shadow-2xl space-y-4 relative text-slate-100">
+                        <button type="button" onclick="closeStoryModal()" aria-label="Close testimony" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                        <div id="storyModalMediaWrap" class="h-52 rounded-2xl overflow-hidden bg-brand-950 border border-slate-800">
+                            <img id="storyModalImg" src="" alt="" class="w-full h-full object-cover" />
+                        </div>
+                        <div>
+                            <span id="storyModalTag" class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400"></span>
+                            <h3 id="storyModalName" class="font-display text-xl font-extrabold text-white mt-0.5"></h3>
+                            <p id="storyModalRole" class="text-xs text-amber-300 font-semibold mt-0.5"></p>
+                        </div>
+                        <p id="storyModalBody" class="text-sm text-slate-200 leading-relaxed bg-brand-950/80 border border-slate-800 rounded-2xl p-4"></p>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            const isAllen = item.id === 'allen-branco' || item.textOnly;
+            const mediaWrap = document.getElementById('storyModalMediaWrap');
+            const imgEl = document.getElementById('storyModalImg');
+            if (isAllen) {
+                if (mediaWrap) mediaWrap.classList.add('hidden');
+            } else {
+                if (mediaWrap) mediaWrap.classList.remove('hidden');
+                if (imgEl) {
+                    imgEl.src = item.image || '';
+                    imgEl.alt = item.name;
+                }
+            }
+            document.getElementById('storyModalTag').textContent = isAllen ? 'UPCOMING WITHDRAWAL TESTIMONY' : item.tag;
+            document.getElementById('storyModalName').textContent = item.name;
+            document.getElementById('storyModalRole').textContent = item.role;
+            document.getElementById('storyModalBody').textContent = item.fullStory || item.quote;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStoryModal() {
+            const modal = document.getElementById('storyTestimonyModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openAuthModal(mode = 'login') {
+            let modal = document.getElementById('authModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'authModal';
+                modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4';
+                modal.innerHTML = `
+                    <div class="w-full max-w-md rounded-3xl bg-brand-900 border border-amber-400/40 p-6 sm:p-7 shadow-2xl space-y-5 relative text-slate-100">
+                        <button type="button" onclick="closeAuthModal()" aria-label="Close account modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Investor Portal</span>
+                            <h3 id="authModalTitle" class="font-display text-xl font-extrabold text-white mt-0.5">Sign In to Your Account</h3>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-brand-950 border border-slate-800 text-xs font-extrabold">
+                            <button type="button" id="tabBtnLogin" onclick="switchAuthTab('login')" class="py-2 rounded-xl bg-amber-400 text-brand-950">Sign In</button>
+                            <button type="button" id="tabBtnRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-slate-300">Create Account</button>
+                            <button type="button" id="tabBtnReset" onclick="switchAuthTab('reset')" class="py-2 rounded-xl text-slate-300">Reset Pass</button>
+                        </div>
+
+                        <form id="authLoginForm" onsubmit="submitAuthLogin(event)" class="space-y-3.5">
+                            <input id="authLoginEmail" type="email" required placeholder="Email Address" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <input id="authLoginPass" type="password" required placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <button type="submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider">Sign In</button>
+                        </form>
+
+                        <form id="authRegisterForm" onsubmit="submitAuthRegister(event)" class="hidden space-y-3.5">
+                            <input id="authRegName" type="text" required placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <input id="authRegEmail" type="email" required placeholder="Email Address" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <input id="authRegPass" type="password" minlength="6" required placeholder="Create Password (min 6 chars)" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <button type="submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider">Create Investor Account</button>
+                        </form>
+
+                        <form id="authResetForm" onsubmit="submitAuthReset(event)" class="hidden space-y-3.5">
+                            <input id="authResetEmail" type="email" required placeholder="Registered Email Address" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <input id="authResetPass" type="password" minlength="6" required placeholder="New Password (min 6 chars)" class="w-full px-4 py-3 rounded-xl bg-brand-950 border border-slate-700 text-sm text-white" />
+                            <button type="submit" class="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-brand-950 text-xs font-extrabold uppercase tracking-wider">Verify &amp; Reset Password</button>
+                        </form>
+
+                        <div id="authModalFeedback" class="hidden"></div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchAuthTab(mode);
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('authLoginForm');
+            const regForm = document.getElementById('authRegisterForm');
+            const resetForm = document.getElementById('authResetForm');
+            const titleEl = document.getElementById('authModalTitle');
+            const bLogin = document.getElementById('tabBtnLogin');
+            const bReg = document.getElementById('tabBtnRegister');
+            const bReset = document.getElementById('tabBtnReset');
+            if (!loginForm || !regForm || !resetForm) return;
+
+            loginForm.classList.toggle('hidden', tab !== 'login');
+            regForm.classList.toggle('hidden', tab !== 'register');
+            resetForm.classList.toggle('hidden', tab !== 'reset');
+
+            bLogin.className = tab === 'login' ? 'py-2 rounded-xl bg-amber-400 text-brand-950' : 'py-2 rounded-xl text-slate-300';
+            bReg.className = tab === 'register' ? 'py-2 rounded-xl bg-amber-400 text-brand-950' : 'py-2 rounded-xl text-slate-300';
+            bReset.className = tab === 'reset' ? 'py-2 rounded-xl bg-cyan-400 text-brand-950' : 'py-2 rounded-xl text-slate-300';
+
+            if (titleEl) {
+                titleEl.textContent = tab === 'register' ? 'Create Investor Account' : tab === 'reset' ? 'Reset Account Password' : 'Sign In to Your Account';
+            }
+        }
+
+        function showAuthFeedback(msg, isError = false) {
+            const fb = document.getElementById('authModalFeedback');
+            if (!fb) return;
+            fb.textContent = msg;
+            fb.className = `text-xs font-semibold rounded-xl px-3.5 py-2.5 border ${isError ? 'bg-rose-950/70 border-rose-500/40 text-rose-300' : 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'}`;
+            fb.classList.remove('hidden');
+        }
+
+        function applySignedInProfile(name, email, balanceText = '$24,850.00') {
+            const nameEl = document.getElementById('dashUserName');
+            const emailEl = document.getElementById('dashUserEmail');
+            const balEl = document.getElementById('dashBalance');
+            const badgeEl = document.getElementById('dashboardStatusBadge');
+            if (nameEl) nameEl.textContent = name;
+            if (emailEl) emailEl.textContent = email;
+            if (balEl) balEl.textContent = balanceText;
+            if (badgeEl) badgeEl.textContent = `Signed In • ${email}`;
+        }
+
+        async function submitAuthLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('authLoginEmail').value.trim();
+            const password = document.getElementById('authLoginPass').value;
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not sign in.');
+                const bal = typeof data.user?.wallet_balance === 'number'
+                    ? `$${data.user.wallet_balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    : '$24,850.00';
+                applySignedInProfile(data.user?.full_name || email, data.user?.email || email, bal);
+                showAuthFeedback('Signed in successfully. Opening your portfolio...');
+                setTimeout(() => { closeAuthModal(); scrollToSection('#client-dashboard'); }, 600);
+            } catch (err) {
+                showAuthFeedback(err.message || 'Sign in failed.', true);
+            }
+        }
+
+        async function submitAuthRegister(e) {
+            e.preventDefault();
+            const full_name = document.getElementById('authRegName').value.trim();
+            const email = document.getElementById('authRegEmail').value.trim();
+            const password = document.getElementById('authRegPass').value;
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name, email, password, plan: 'GOLD' }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not create account.');
+                applySignedInProfile(data.user?.full_name || full_name, data.user?.email || email, '$0.00');
+                showAuthFeedback('Account created! Welcome to The House of Crypto_PuredgeTrade.');
+                setTimeout(() => { closeAuthModal(); scrollToSection('#client-dashboard'); }, 700);
+            } catch (err) {
+                showAuthFeedback(err.message || 'Registration failed.', true);
+            }
+        }
+
+        async function submitAuthReset(e) {
+            e.preventDefault();
+            const email = document.getElementById('authResetEmail').value.trim();
+            const new_password = document.getElementById('authResetPass').value;
+            try {
+                const chkRes = await fetch('/api/auth/robot-check');
+                const chk = await chkRes.json();
+                const match = String(chk.question || '').match(/(\d+)\s*\+\s*(\d+)/);
+                const ans = match ? String(Number(match[1]) + Number(match[2])) : '0';
+                const codeRes = await fetch('/api/auth/request-reset-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, robot_challenge_id: chk.challenge_id, robot_answer: ans }),
+                });
+                const codeData = await codeRes.json();
+                if (!codeRes.ok) throw new Error(codeData.detail || 'Could not request reset code.');
+                const rstRes = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email,
+                        new_password,
+                        reset_code: codeData.reset_code,
+                        robot_challenge_id: chk.challenge_id,
+                        robot_answer: ans,
+                    }),
+                });
+                const rstData = await rstRes.json();
+                if (!rstRes.ok) throw new Error(rstData.detail || 'Password reset failed.');
+                showAuthFeedback('Password updated! You can now sign in with your new password.');
+            } catch (err) {
+                showAuthFeedback(err.message || 'Password reset failed.', true);
+            }
+        }
+
+        function logoutClient() {
+            const badge = document.getElementById('dashboardStatusBadge');
+            if (badge) badge.textContent = 'Session Locked • Guest View';
+        }
+
+        async function hydrateLiveMarketTicker() {
+            const ticker = document.getElementById('liveMarketTicker');
+            if (!ticker) return;
+            try {
+                const res = await fetch('/api/live-market');
+                if (!res.ok) return;
+                const data = await res.json();
+                const fmtCoin = (label, item, colorClass) => {
+                    if (!item || typeof item.price !== 'number') return '';
+                    const chg = typeof item.change_24h === 'number' ? item.change_24h : 0;
+                    const sign = chg >= 0 ? '+' : '';
+                    const priceStr = item.price < 1 ? item.price.toFixed(4) : item.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    return `<span class="${colorClass}">${label}/USD $${priceStr} (${sign}${chg.toFixed(2)}%)</span>`;
+                };
+                const html = [
+                    fmtCoin('BTC', data.btc, 'text-emerald-400'),
+                    fmtCoin('ETH', data.eth, 'text-sky-300'),
+                    fmtCoin('CRO', data.cro, 'text-amber-300'),
+                    fmtCoin('SOL', data.sol, 'text-purple-300'),
+                ].filter(Boolean).join('');
+                if (html) ticker.innerHTML = html;
+            } catch (_) {
+                // Keep default ticker values cleanly when offline or rate-limited.
+            }
+        }
+
+        function scrollToSection(selector) {
+            const target = document.querySelector(selector);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const yearEl = document.getElementById('yearSpan');
+            if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+            renderHeroSlide();
+            renderTestimonials();
+            updateSimulator();
+            startHeroAutoRotate();
+            hydrateLiveMarketTicker();
+            setTimeout(dismissWelcomeLoader, 1500);
+        });
+    </script>
+</body>
+</html>à
+>>>>>>> 8a73d7c1e3d111ee1ecd2a822039560eada2307a
