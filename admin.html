@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vineyard Command Desk | Terminal &amp; Fleet Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #06100e;
+            color: #f3f7f5;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(circle at 80% 10%, rgba(224, 190, 104, 0.07), transparent 36%),
+                radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.07), transparent 40%),
+                linear-gradient(rgba(167, 243, 208, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(167, 243, 208, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+        }
+        .font-serif-luxury { font-family: 'Playfair Display', serif; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        .luxury-card {
+            background: rgba(11, 24, 21, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .gold-border { border: 1px solid rgba(224, 190, 104, 0.3); }
+        .btn-gold {
+            background: linear-gradient(135deg, #e0be68 0%, #b98f32 100%);
+            color: #06100e;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="hidden fixed top-6 right-6 z-50 px-5 py-3.5 rounded-xl border text-xs font-mono-tech uppercase tracking-wider shadow-2xl"></div>
+
+    <!-- Operator Login -->
+    <div id="adminLoginBox" class="max-w-md mx-auto pt-28 px-5">
+        <div class="luxury-card gold-border rounded-3xl p-8 sm:p-10 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-[#071512] border border-amber-300/40 flex items-center justify-center p-2.5">
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vineyard Vanguard Logo">
+                        <circle cx="24" cy="32" r="17" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" opacity="0.7"/>
+                        <path d="M12 18C26 14 40 15 52 17" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M10 24C27 20 42 21 56 23" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M9 30C28 27 44 28 58 29" stroke="#84cc16" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M9 36C27 34 42 35 55 36" stroke="#e0be68" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M11 42C25 40 38 41 49 42" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M14 47C24 46 33 46 42 47" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="54" cy="17" r="2" fill="#38bdf8"/>
+                        <circle cx="58" cy="23" r="2" fill="#84cc16"/>
+                        <circle cx="59" cy="29" r="2.2" fill="#e0be68"/>
+                    </svg>
+                </div>
+                <p class="text-[11px] font-mono-tech uppercase tracking-[0.25em] text-amber-300">Vineyard Bridge</p>
+                <h1 class="font-serif-luxury text-2xl font-bold text-white">Vineyard Command Desk</h1>
+            </div>
+
+            <p id="adminErr" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 p-3 rounded-xl text-center"></p>
+
+            <div class="space-y-4">
+                <input id="admUser" type="text" placeholder="Operator ID" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl px-4 py-3 text-sm font-mono-tech outline-none">
+                <input id="admPass" type="password" placeholder="Command Passkey" onkeypress="if(event.key==='Enter') adminLogin()" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl px-4 py-3 text-sm font-mono-tech outline-none">
+                <button onclick="adminLogin()" class="w-full btn-gold py-3.5 rounded-xl text-xs uppercase tracking-[0.2em]">Initialize Command Session</button>
+            </div>
+
+            <div class="text-center pt-2">
+                <a href="index.html" class="text-xs font-mono-tech text-slate-400 hover:text-amber-300 transition">&larr; Return to Client Tracking Portal</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Workspace -->
+    <div id="adminPanel" class="hidden max-w-7xl mx-auto p-6 sm:p-8 space-y-8">
+        <!-- Header -->
+        <div class="luxury-card gold-border rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-[#071512] border border-amber-300/40 flex items-center justify-center p-1.5">
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vineyard Vanguard Logo">
+                        <circle cx="24" cy="32" r="17" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" opacity="0.7"/>
+                        <path d="M12 18C26 14 40 15 52 17" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M10 24C27 20 42 21 56 23" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M9 30C28 27 44 28 58 29" stroke="#84cc16" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M9 36C27 34 42 35 55 36" stroke="#e0be68" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M11 42C25 40 38 41 49 42" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M14 47C24 46 33 46 42 47" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="54" cy="17" r="2" fill="#38bdf8"/>
+                        <circle cx="58" cy="23" r="2" fill="#84cc16"/>
+                        <circle cx="59" cy="29" r="2.2" fill="#e0be68"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-amber-300">Vineyard Maritime Operations</span>
+                    <h1 class="font-serif-luxury text-2xl font-bold text-white">Terminal, Customs &amp; Fleet Command</h1>
+                </div>
+            </div>
+            <div class="hidden xl:flex items-center gap-3 text-[11px] font-mono-tech bg-[#060f0d] border border-white/10 px-4 py-2 rounded-xl">
+                <span class="text-slate-400">STAFFING QUOTA:</span>
+                <span id="adminStaffingQuota" class="text-amber-300 font-bold">18 / 24 DESK</span>
+                <span class="text-white/15">|</span>
+                <span class="text-slate-400">VIEWER QUOTA:</span>
+                <span id="adminViewerQuota" class="text-emerald-300 font-bold">42 / 250</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="px-4 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl text-xs font-semibold uppercase tracking-wider transition">
+                    Client Portal
+                </a>
+                <button onclick="logoutAdmin()" class="px-4 py-2.5 bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/40 rounded-xl text-xs font-semibold uppercase tracking-wider transition">
+                    End Session
+                </button>
+            </div>
+        </div>
+
+        <!-- Forms Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Create New Shipment -->
+            <form onsubmit="createShipment(event)" class="luxury-card rounded-2xl p-6 sm:p-7 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+                    <h2 class="font-serif-luxury text-xl font-bold text-white">1. Register Consignment &amp; Terminal</h2>
+                    <span class="text-[10px] font-mono-tech text-amber-300 uppercase">Manifest Entry</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="newWaybill" required placeholder="Tracking ID (VGD-2026-101)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newPin" required placeholder="Client Access PIN" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                </div>
+                <input id="newOwner" required placeholder="Consignee / Client Name" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                <input id="newRoute" required placeholder="Maritime Route (e.g. Apapa Terminal, Lagos → Rotterdam)" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                <div class="grid grid-cols-3 gap-3">
+                    <input id="newVesselName" placeholder="Vessel (MV VINEYARD)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newImo" placeholder="IMO (IMO-9842105)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newCallsign" placeholder="Callsign (5NVD8)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="newDays" type="number" value="30" placeholder="Est. Voyage Days" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newTier" value="VINEYARD SOVEREIGN" placeholder="Clearance Tier" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="newLicense" placeholder="Maritime License / Permit #" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newCorrespondent" placeholder="Active Correspondent" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="newPaxCount" type="number" min="0" value="0" placeholder="Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <select id="newCustoms" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-xs font-mono-tech outline-none">
+                        <option value="PENDING INSPECTION">PENDING INSPECTION</option>
+                        <option value="CUSTOMS CLEARED">CUSTOMS CLEARED</option>
+                        <option value="BONDED TRANSIT">BONDED TRANSIT</option>
+                        <option value="PORT HOLD">PORT HOLD</option>
+                    </select>
+                </div>
+                <textarea id="newPaxManifest" rows="2" placeholder="Passenger roster / customs clearance notes..." class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none"></textarea>
+                <button type="submit" class="w-full btn-gold py-3.5 rounded-xl text-xs uppercase tracking-[0.18em]">Create Manifest Record</button>
+            </form>
+
+            <!-- Log Telemetry Checkpoint -->
+            <form onsubmit="addCheckpoint(event)" class="luxury-card rounded-2xl p-6 sm:p-7 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+                    <h2 class="font-serif-luxury text-xl font-bold text-white">2. Broadcast Telemetry Checkpoint</h2>
+                    <span class="text-[10px] font-mono-tech text-emerald-400 uppercase">AIS &amp; Time Map</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <select id="targetWaybill" required class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none"></select>
+                    <input id="evDay" type="number" required placeholder="Day # (1)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="evDate" type="date" required class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <input id="evSector" required placeholder="Terminal / Sector" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                    <input id="evLat" placeholder="Lat (6.45)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="evLon" placeholder="Lon (3.39)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <input id="evTitle" required placeholder="Log Headline" class="col-span-2 bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                    <input id="evKnots" type="number" step="0.1" placeholder="Knots" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <select id="evStatus" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-xs font-mono-tech outline-none">
+                        <option value="EN ROUTE">EN ROUTE</option>
+                        <option value="ANCHORED">ANCHORED</option>
+                        <option value="BERTHED">BERTHED</option>
+                        <option value="ON HOLD">ON HOLD</option>
+                        <option value="DELAYED">DELAYED</option>
+                        <option value="ARRIVED">ARRIVED</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="evHeading" type="number" min="0" max="359" placeholder="Heading COG° (085)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="evSeaState" placeholder="Sea State (e.g. Douglas 3 • Moderate Swell)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                </div>
+                <textarea id="evText" required rows="2" placeholder="Official captain's log & telemetry remarks..." class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none"></textarea>
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3.5 rounded-xl text-xs uppercase tracking-[0.18em] transition">
+                    Publish Live Telemetry
+                </button>
+            </form>
+        </div>
+
+        <!-- Maritime Terminal, Licenses, Passengers & Customs Desk -->
+        <form onsubmit="updateTerminalDesk(event)" class="luxury-card gold-border rounded-2xl p-6 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                <div>
+                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.22em] text-amber-300">Terminal Authority</span>
+                    <h2 class="font-serif-luxury text-xl font-bold text-white">3. Maritime Terminal, Passenger Box &amp; Customs Clearance</h2>
+                </div>
+                <span class="text-xs font-mono-tech text-emerald-300">LIVE MANIFEST SYNC</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select id="termWaybill" onchange="hydrateTerminalForm()" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none"></select>
+                <input id="termVesselName" placeholder="Vessel Name" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                <input id="termImo" placeholder="IMO Number" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                <input id="termCallsign" placeholder="Callsign" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input id="termLicense" placeholder="Maritime License / Permit #" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                <input id="termCorrespondent" placeholder="Active Correspondent" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                <input id="termTier" placeholder="Clearance Tier" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input id="termPaxCount" type="number" min="0" placeholder="Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                <select id="termCustoms" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-xs font-mono-tech outline-none">
+                    <option value="PENDING INSPECTION">PENDING INSPECTION</option>
+                    <option value="CUSTOMS CLEARED">CUSTOMS CLEARED</option>
+                    <option value="BONDED TRANSIT">BONDED TRANSIT</option>
+                    <option value="PORT HOLD">PORT HOLD</option>
+                </select>
+                <input id="termPaxManifest" placeholder="Passenger names / customs clearance notes" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+            </div>
+
+            <button type="submit" class="btn-gold px-6 py-3 rounded-xl text-xs uppercase tracking-[0.18em]">
+                Save Terminal, Passenger &amp; Customs Box
+            </button>
+        </form>
+
+        <!-- Active Consignments Table -->
+        <div class="luxury-card rounded-2xl p-6 sm:p-7">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-serif-luxury text-xl font-bold text-white">Active Vineyard Manifests</h2>
+                <span class="text-xs font-mono-tech text-slate-400" id="fleetCount">0 ACTIVE</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-[11px] font-mono-tech uppercase tracking-wider text-slate-400 border-b border-white/[0.08]">
+                        <tr>
+                            <th class="py-3">Tracking ID</th>
+                            <th>Consignee</th>
+                            <th>Maritime Route</th>
+                            <th>Passengers</th>
+                            <th>Customs</th>
+                            <th>Correspondent</th>
+                            <th>Logs</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shipmentsTable" class="divide-y divide-white/[0.06]"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Client Concierge Inquiries -->
+        <div class="luxury-card rounded-2xl p-6 sm:p-7">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-serif-luxury text-xl font-bold text-white">Concierge Dispatch Inquiries</h2>
+                <button onclick="loadMessages()" class="text-xs font-mono-tech text-amber-300 hover:underline uppercase">Refresh Log</button>
+            </div>
+            <div id="messagesList" class="space-y-3 text-sm text-slate-300">
+                <p class="text-slate-500 text-xs font-mono-tech">No client inquiries recorded.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let token = localStorage.getItem('vanguard_admin_token');
+        let pendingDeleteId = null;
+        let cachedShipments = [];
+
+        if (token) showAdmin();
+
+        function notify(message, isError = false) {
+            const banner = document.getElementById('toastBanner');
+            banner.innerText = message;
+            banner.className = `fixed top-6 right-6 z-50 px-5 py-3.5 rounded-xl border text-xs font-mono-tech uppercase tracking-wider shadow-2xl ${
+                isError
+                    ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                    : 'bg-[#0b1815]/95 border-amber-300/60 text-amber-200'
+            }`;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 3500);
+        }
+
+        async function adminLogin() {
+            const username = document.getElementById('admUser').value.trim();
+            const password = document.getElementById('admPass').value.trim();
+            const err = document.getElementById('adminErr');
+            err.classList.add('hidden');
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    err.innerText = data.error || 'Authentication denied';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                token = data.token;
+                localStorage.setItem('vanguard_admin_token', token);
+                showAdmin();
+            } catch (e) {
+                err.innerText = 'Cannot reach backend. Ensure node server.js (npm start) is running.';
+                err.classList.remove('hidden');
+            }
+        }
+
+        function showAdmin() {
+            document.getElementById('adminLoginBox').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            updateAdminQuotas();
+            loadShipments();
+            loadMessages();
+        }
+
+        function updateAdminQuotas() {
+            const staffEl = document.getElementById('adminStaffingQuota');
+            const viewerEl = document.getElementById('adminViewerQuota');
+            if (!staffEl || !viewerEl) return;
+            const now = new Date();
+            const activeStaff = Math.max(12, Math.min(24, 18 + (now.getMinutes() % 5)));
+            const activeViewers = Math.max(24, Math.min(250, 42 + ((now.getMinutes() * 3 + now.getSeconds()) % 65)));
+            staffEl.textContent = `${activeStaff} / 24 DESK`;
+            viewerEl.textContent = `${activeViewers} / 250`;
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('vanguard_admin_token');
+            location.reload();
+        }
+
+        async function loadShipments() {
+            const res = await fetch(`${API_BASE}/api/admin/shipments`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.status === 401) return logoutAdmin();
+            const list = await res.json();
+            cachedShipments = list;
+
+            document.getElementById('fleetCount').innerText = `${list.length} ACTIVE`;
+            const select = document.getElementById('targetWaybill');
+            const termSelect = document.getElementById('termWaybill');
+            const tbody = document.getElementById('shipmentsTable');
+            select.innerHTML = '';
+            termSelect.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (!list.length) {
+                select.innerHTML = '<option value="">No consignments registered</option>';
+                termSelect.innerHTML = '<option value="">No consignments registered</option>';
+                tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-500 font-mono-tech text-xs">No manifests found. Register one above.</td></tr>';
+                return;
+            }
+
+            list.forEach(s => {
+                select.insertAdjacentHTML('beforeend', `<option value="${s.waybillId}">${s.waybillId} — ${s.owner}</option>`);
+                termSelect.insertAdjacentHTML('beforeend', `<option value="${s.waybillId}">${s.waybillId} — ${s.owner}</option>`);
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-white/[0.02] transition">
+                        <td class="py-3.5 font-mono-tech text-amber-300 font-bold">${s.waybillId}</td>
+                        <td class="font-medium text-white">${s.owner}<div class="text-[11px] font-mono-tech text-emerald-300/80">${s.vesselName || 'MV VINEYARD SOVEREIGN'} • ${s.imoNumber || 'IMO-9842105'}</div></td>
+                        <td class="text-emerald-200/90">${s.route}</td>
+                        <td class="font-mono-tech text-xs text-slate-300">${s.passengerCount || 0}</td>
+                        <td class="font-mono-tech text-xs text-emerald-300">${s.customsStatus || 'PENDING INSPECTION'}</td>
+                        <td class="text-xs text-slate-300">${s.correspondent || 'Vineyard Port Desk'}</td>
+                        <td class="font-mono-tech text-xs text-slate-400">${s.events.length} logged</td>
+                        <td class="text-right">
+                            <button id="del-${s.waybillId}" onclick="handleDeleteClick('${s.waybillId}')" class="text-rose-400 hover:text-rose-300 text-xs font-mono-tech uppercase">
+                                Revoke
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            hydrateTerminalForm();
+        }
+
+        function hydrateTerminalForm() {
+            const selectedId = document.getElementById('termWaybill').value;
+            const found = cachedShipments.find(item => item.waybillId === selectedId);
+            if (!found) return;
+
+            document.getElementById('termVesselName').value = found.vesselName || 'MV VINEYARD SOVEREIGN';
+            document.getElementById('termImo').value = found.imoNumber || 'IMO-9842105';
+            document.getElementById('termCallsign').value = found.callsign || '5NVD8';
+            document.getElementById('termLicense').value = found.licenseCode || '';
+            document.getElementById('termCorrespondent').value = found.correspondent || 'Vineyard Port Desk';
+            document.getElementById('termTier').value = found.clearanceLevel || 'VINEYARD SOVEREIGN';
+            document.getElementById('termPaxCount').value = found.passengerCount || 0;
+            document.getElementById('termCustoms').value = found.customsStatus || 'PENDING INSPECTION';
+            document.getElementById('termPaxManifest').value = found.passengerManifest || '';
+        }
+
+        async function updateTerminalDesk(e) {
+            e.preventDefault();
+            const id = document.getElementById('termWaybill').value;
+            if (!id) return notify('Register a consignment first.', true);
+
+            const res = await fetch(`${API_BASE}/api/admin/shipments/${id}/terminal`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    vesselName: document.getElementById('termVesselName').value,
+                    imoNumber: document.getElementById('termImo').value,
+                    callsign: document.getElementById('termCallsign').value,
+                    licenseCode: document.getElementById('termLicense').value,
+                    correspondent: document.getElementById('termCorrespondent').value,
+                    clearanceLevel: document.getElementById('termTier').value,
+                    passengerCount: document.getElementById('termPaxCount').value,
+                    customsStatus: document.getElementById('termCustoms').value,
+                    passengerManifest: document.getElementById('termPaxManifest').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) return notify(data.error || 'Failed to save terminal box', true);
+
+            notify(`Terminal & customs updated for ${id}.`);
+            loadShipments();
+        }
+
+        async function addCheckpoint(e) {
+            e.preventDefault();
+            const waybillId = document.getElementById('targetWaybill').value;
+            if (!waybillId) return notify('Register a consignment first.', true);
+
+            const res = await fetch(`${API_BASE}/api/admin/shipments/${waybillId}/events`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    day: document.getElementById('evDay').value,
+                    date: document.getElementById('evDate').value,
+                    sector: document.getElementById('evSector').value,
+                    lat: document.getElementById('evLat').value,
+                    lon: document.getElementById('evLon').value,
+                    title: document.getElementById('evTitle').value,
+                    knots: document.getElementById('evKnots').value,
+                    heading: document.getElementById('evHeading').value,
+                    seaState: document.getElementById('evSeaState').value,
+                    status: document.getElementById('evStatus').value,
+                    text: document.getElementById('evText').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) return notify(data.error || 'Failed to broadcast checkpoint', true);
+
+            e.target.reset();
+            notify(`Checkpoint broadcast for ${waybillId}.`);
+            loadShipments();
+        }
+
+        async function createShipment(e) {
+            e.preventDefault();
+            const res = await fetch(`${API_BASE}/api/admin/shipments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    waybillId: document.getElementById('newWaybill').value,
+                    pin: document.getElementById('newPin').value,
+                    owner: document.getElementById('newOwner').value,
+                    route: document.getElementById('newRoute').value,
+                    vesselName: document.getElementById('newVesselName').value,
+                    imoNumber: document.getElementById('newImo').value,
+                    callsign: document.getElementById('newCallsign').value,
+                    totalDays: document.getElementById('newDays').value,
+                    clearanceLevel: document.getElementById('newTier').value,
+                    licenseCode: document.getElementById('newLicense').value,
+                    correspondent: document.getElementById('newCorrespondent').value,
+                    passengerCount: document.getElementById('newPaxCount').value,
+                    customsStatus: document.getElementById('newCustoms').value,
+                    passengerManifest: document.getElementById('newPaxManifest').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) return notify(data.error || 'Failed to register consignment', true);
+
+            e.target.reset();
+            notify(`Manifest ${data.waybillId} registered.`);
+            loadShipments();
+        }
+
+        async function loadMessages() {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/messages`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (res.status === 401) return logoutAdmin();
+                const messages = await res.json();
+                const listEl = document.getElementById('messagesList');
+                if (!Array.isArray(messages) || !messages.length) {
+                    listEl.innerHTML = '<p class="text-slate-500 text-xs font-mono-tech">No client inquiries recorded.</p>';
+                    return;
+                }
+                listEl.innerHTML = messages.map((m) => `
+                    <div class="bg-[#060f0d] border border-white/[0.07] rounded-xl p-4 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech">
+                            <span class="text-amber-300 font-bold">${m.consignmentId || 'GENERAL'}</span>
+                            <span class="text-emerald-300">${m.senderEmail || 'Not provided'}</span>
+                            <span class="text-slate-500">${m.createdAt || ''}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${m.message}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleDeleteClick(id) {
+            const btn = document.getElementById(`del-${id}`);
+            if (pendingDeleteId !== id) {
+                pendingDeleteId = id;
+                btn.innerText = 'Confirm Revoke?';
+                setTimeout(() => {
+                    if (pendingDeleteId === id) {
+                        pendingDeleteId = null;
+                        if (btn) btn.innerText = 'Revoke';
+                    }
+                }, 4000);
+                return;
+            }
+
+            pendingDeleteId = null;
+            await fetch(`${API_BASE}/api/admin/shipments/${id}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            notify(`Revoked ${id}.`);
+            loadShipments();
+        }
+    </script>
+</body>
+</html>
