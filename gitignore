@@ -1,7 +1,0 @@
-.env
-vanguard.db
-pycache/
-*.py[cod]
-node_modules/
-.DS_Store
-*.DS_Store
