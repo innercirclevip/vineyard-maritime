@@ -142,7 +142,7 @@ with engine.begin() as conn:
 
 
 def ensure_default_confidential_mission():
-    """Auto-seed or refresh the Port Sudan (Red Sea) -> Los Angeles 49-day voyage record."""
+    """Auto-seed or refresh the Port Sudan (Red Sea) -> Los Angeles 49-day mission confidential & reclamation consignment cargo record."""
     db = SessionLocal()
     try:
         waybill_id = "VGD-2026-SUD-LA"
@@ -150,8 +150,8 @@ def ensure_default_confidential_mission():
         if existing:
             if (
                 "Overland Road" in (existing.route or "")
-                or "DIPLOMATIC" in (existing.customs_status or "").upper()
-                or "CONFIDENTIAL" in (existing.clearance_level or "").upper()
+                or "RECLAMATION CONSIGNMENT CARGO" not in (existing.customs_status or "").upper()
+                or "MISSION CONFIDENTIAL" not in (existing.clearance_level or "").upper()
                 or "VINEYARD" in (existing.vessel_name or "").upper()
                 or "VINEYARD" in (existing.correspondent or "").upper()
                 or (existing.total_days or 0) != 49
@@ -165,17 +165,17 @@ def ensure_default_confidential_mission():
         mission = Shipment(
             waybill_id=waybill_id,
             pin_hash=generate_password_hash("8842"),
-            owner="Consultation Delegation",
+            owner="Mission Confidential — Reclamation Consignment Cargo",
             route="Port Sudan (Red Sea) → Suez Canal → Mediterranean → North Atlantic → Panama Canal → Port of Los Angeles, CA",
             total_days=49,
-            clearance_level="VERIFIED VOYAGE",
+            clearance_level="MISSION CONFIDENTIAL",
             vessel_name="MV VANGUARD SOVEREIGN",
             imo_number="IMO-9842105",
             callsign="5NVD8",
             passenger_count=8,
-            passenger_manifest="8-member team — active ship transit via Red Sea (21 of 49 days completed; 28 days remaining).",
-            customs_status="ACTIVE SEA TRANSIT",
-            license_code="VGD-VOY-2026-8842",
+            passenger_manifest="Mission Confidential Escort & Reclamation Consignment Cargo (8 authorized personnel + sealed reclamation consignment).",
+            customs_status="RECLAMATION CONSIGNMENT CARGO • ACTIVE SEA TRANSIT",
+            license_code="VGD-MC-RCC-2026-8842",
             correspondent="Vanguard Maritime Desk",
         )
         db.add(mission)
