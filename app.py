@@ -142,25 +142,32 @@ with engine.begin() as conn:
 
 
 def ensure_default_confidential_mission():
-    """Auto-seed the Sudan -> Los Angeles MISSION CONFIDENTIAL record on Render startup if missing."""
+    """Auto-seed or refresh the Port Sudan (Red Sea) -> Los Angeles MISSION CONFIDENTIAL record on Render."""
     db = SessionLocal()
     try:
         waybill_id = "VGD-2026-SUD-LA"
-        if db.query(Shipment).filter_by(waybill_id=waybill_id).first():
-            return
+        existing = db.query(Shipment).filter_by(waybill_id=waybill_id).first()
+        if existing:
+            if "Overland Road" in (existing.route or "") or any(
+                (ev.status or "").upper() == "ARRIVED" for ev in existing.events
+            ):
+                db.delete(existing)
+                db.commit()
+            else:
+                return
 
         mission = Shipment(
             waybill_id=waybill_id,
             pin_hash=generate_password_hash("8842"),
             owner="Confidential Consultation Delegation",
-            route="Sudan (Overland Road) → Port Sudan → Red Sea / Suez / Atlantic / Panama → Los Angeles, CA",
+            route="Port Sudan (Red Sea) → Suez Canal → Atlantic → Panama Canal → Port of Los Angeles, CA",
             total_days=49,
             clearance_level="MISSION CONFIDENTIAL",
             vessel_name="MV VINEYARD SOVEREIGN",
             imo_number="IMO-9842105",
             callsign="5NVD8",
             passenger_count=8,
-            passenger_manifest="8-member confidential consultation team — active transit (not yet arrived; ETA Monday, Jan 11, 2027).",
+            passenger_manifest="8-member confidential consultation team — active maritime ship transit via Red Sea (ETA Monday, Jan 11, 2027).",
             customs_status="DIPLOMATIC / MISSION CLEARANCE",
             license_code="VYD-MC-2026-8842",
             correspondent="Vineyard Executive Maritime Liaison",
@@ -172,35 +179,35 @@ def ensure_default_confidential_mission():
             {
                 "day": 1,
                 "date": "2026-11-23",
-                "sector": "Sudan Interior Staging — Overland Road Departure",
-                "title": "Mission Departure & Escorted Road Transfer Initiated",
-                "text": "Consultation team departed interior Sudan via escorted overland convoy toward Red Sea embarkation terminal.",
-                "lat": "15.5007",
-                "lon": "32.5599",
-                "knots": 0.0,
-                "heading": 48,
-                "sea_state": "Overland Road Corridor • Clear",
+                "sector": "Port Sudan Terminal — Red Sea Departure",
+                "title": "Vessel Departure & Northbound Red Sea Transit Initiated",
+                "text": "Consultation team embarked aboard MV VINEYARD SOVEREIGN and departed Port Sudan northbound into the Red Sea shipping lane.",
+                "lat": "19.6158",
+                "lon": "37.2164",
+                "knots": 15.8,
+                "heading": 335,
+                "sea_state": "Red Sea • Douglas 2 Smooth",
                 "status": "EN ROUTE",
             },
             {
-                "day": 3,
-                "date": "2026-11-25",
-                "sector": "Port Sudan Red Sea Terminal — Vessel Embarkation",
-                "title": "Overland Leg Completed & Maritime Embarkation Verified",
-                "text": "Team cleared port embarkation protocols and boarded MV VINEYARD SOVEREIGN for northbound Red Sea transit.",
-                "lat": "19.6158",
-                "lon": "37.2164",
-                "knots": 0.0,
-                "heading": 335,
-                "sea_state": "Harbor Basin • Calm",
-                "status": "BERTHED",
+                "day": 4,
+                "date": "2026-11-26",
+                "sector": "Northern Red Sea / Gulf of Suez Approach",
+                "title": "Central Red Sea Cleared — Approaching Suez Canal",
+                "text": "Vessel progressed steadily through the central and northern Red Sea corridor toward Suez convoy staging.",
+                "lat": "25.4200",
+                "lon": "35.6800",
+                "knots": 16.4,
+                "heading": 330,
+                "sea_state": "Red Sea • Douglas 3 Moderate",
+                "status": "EN ROUTE",
             },
             {
                 "day": 8,
                 "date": "2026-11-30",
                 "sector": "Suez Canal & Eastern Mediterranean Transit",
                 "title": "Red Sea & Suez Corridor Cleared into Mediterranean",
-                "text": "Vessel completed northbound Red Sea and Suez transit, entering westward Mediterranean sea lane at 16.5 knots.",
+                "text": "Vessel completed Red Sea and Suez Canal transit, entering westbound Mediterranean sea lane at 16.5 knots.",
                 "lat": "31.2653",
                 "lon": "32.3019",
                 "knots": 16.5,
@@ -225,8 +232,8 @@ def ensure_default_confidential_mission():
                 "day": 21,
                 "date": "2026-12-14",
                 "sector": "Central-Western North Atlantic (LIVE VESSEL POSITION — DAY 21)",
-                "title": "Active Transit — 21 Days Elapsed, 28 Days Remaining to Los Angeles",
-                "text": "Team is actively en route at sea (departed Monday, Nov 23, 2026). Maintaining 16.5 knots westbound toward Caribbean/Panama approach; 28 days remaining until scheduled arrival in Los Angeles on Monday, Jan 11, 2027.",
+                "title": "Active Ship Transit — 21 Days Elapsed, 28 Days Remaining to Los Angeles",
+                "text": "Vessel departed Port Sudan (Red Sea) on Monday, Nov 23, 2026. Maintaining 16.5 knots westbound toward Panama Canal; 28 days remaining until scheduled arrival in Los Angeles on Monday, Jan 11, 2027.",
                 "lat": "26.8500",
                 "lon": "-52.4000",
                 "knots": 16.5,
@@ -239,7 +246,7 @@ def ensure_default_confidential_mission():
                 "date": "2026-12-24",
                 "sector": "Panama Canal Transit Corridor (Upcoming Route Leg)",
                 "title": "Upcoming Isthmus Transit into Eastern Pacific",
-                "text": "Plotted route leg: upcoming Panama Canal lockage and entry into northbound Eastern Pacific corridor toward California.",
+                "text": "Plotted ship route leg: upcoming Panama Canal lockage and entry into northbound Eastern Pacific corridor toward California.",
                 "lat": "8.9500",
                 "lon": "-79.5667",
                 "knots": 12.0,
@@ -252,7 +259,7 @@ def ensure_default_confidential_mission():
                 "date": "2027-01-11",
                 "sector": "Port of Los Angeles, California (Scheduled Destination — ETA Mon, Jan 11)",
                 "title": "Scheduled Terminal Arrival — Monday, January 11, 2027 (Not Yet Arrived)",
-                "text": "Destination terminal waypoint plotted on route. Team has not yet arrived; projected arrival at Port of Los Angeles is Monday, January 11, 2027.",
+                "text": "Destination port waypoint plotted on route. Vessel has not yet arrived; projected arrival at Port of Los Angeles is Monday, January 11, 2027.",
                 "lat": "33.7405",
                 "lon": "-118.2720",
                 "knots": 16.5,
