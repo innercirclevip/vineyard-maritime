@@ -142,14 +142,18 @@ with engine.begin() as conn:
 
 
 def ensure_default_confidential_mission():
-    """Auto-seed or refresh the Port Sudan (Red Sea) -> Los Angeles MISSION CONFIDENTIAL record on Render."""
+    """Auto-seed or refresh the Port Sudan (Red Sea) -> Los Angeles 49-day voyage record."""
     db = SessionLocal()
     try:
         waybill_id = "VGD-2026-SUD-LA"
         existing = db.query(Shipment).filter_by(waybill_id=waybill_id).first()
         if existing:
-            if "Overland Road" in (existing.route or "") or any(
-                (ev.status or "").upper() == "ARRIVED" for ev in existing.events
+            if (
+                "Overland Road" in (existing.route or "")
+                or "DIPLOMATIC" in (existing.customs_status or "").upper()
+                or "CONFIDENTIAL" in (existing.clearance_level or "").upper()
+                or (existing.total_days or 0) != 49
+                or any((ev.status or "").upper() == "ARRIVED" for ev in existing.events)
             ):
                 db.delete(existing)
                 db.commit()
@@ -159,18 +163,18 @@ def ensure_default_confidential_mission():
         mission = Shipment(
             waybill_id=waybill_id,
             pin_hash=generate_password_hash("8842"),
-            owner="Confidential Consultation Delegation",
-            route="Port Sudan (Red Sea) → Suez Canal → Atlantic → Panama Canal → Port of Los Angeles, CA",
+            owner="Consultation Delegation",
+            route="Port Sudan (Red Sea) → Suez Canal → Mediterranean → North Atlantic → Panama Canal → Port of Los Angeles, CA",
             total_days=49,
-            clearance_level="MISSION CONFIDENTIAL",
+            clearance_level="VERIFIED VOYAGE",
             vessel_name="MV VINEYARD SOVEREIGN",
             imo_number="IMO-9842105",
             callsign="5NVD8",
             passenger_count=8,
-            passenger_manifest="8-member confidential consultation team — active maritime ship transit via Red Sea (ETA Monday, Jan 11, 2027).",
-            customs_status="DIPLOMATIC / MISSION CLEARANCE",
-            license_code="VYD-MC-2026-8842",
-            correspondent="Vineyard Executive Maritime Liaison",
+            passenger_manifest="8-member team — active ship transit via Red Sea (21 of 49 days completed; 28 days remaining).",
+            customs_status="ACTIVE SEA TRANSIT",
+            license_code="VYD-VOY-2026-8842",
+            correspondent="Vineyard Maritime Desk",
         )
         db.add(mission)
         db.commit()
@@ -179,9 +183,9 @@ def ensure_default_confidential_mission():
             {
                 "day": 1,
                 "date": "2026-11-23",
-                "sector": "Port Sudan Terminal — Red Sea Departure",
-                "title": "Vessel Departure & Northbound Red Sea Transit Initiated",
-                "text": "Consultation team embarked aboard MV VINEYARD SOVEREIGN and departed Port Sudan northbound into the Red Sea shipping lane.",
+                "sector": "Port Sudan — Red Sea Departure",
+                "title": "Departed Port Sudan into Red Sea Shipping Lane",
+                "text": "Past route leg: departed Port Sudan on Monday, Nov 23, 2026 and entered the Red Sea corridor northbound.",
                 "lat": "19.6158",
                 "lon": "37.2164",
                 "knots": 15.8,
@@ -192,79 +196,92 @@ def ensure_default_confidential_mission():
             {
                 "day": 4,
                 "date": "2026-11-26",
-                "sector": "Northern Red Sea / Gulf of Suez Approach",
-                "title": "Central Red Sea Cleared — Approaching Suez Canal",
-                "text": "Vessel progressed steadily through the central and northern Red Sea corridor toward Suez convoy staging.",
+                "sector": "Northern Red Sea Corridor",
+                "title": "Completed Red Sea Northbound Leg",
+                "text": "Past route leg: transited the central and northern Red Sea toward the Gulf of Suez.",
                 "lat": "25.4200",
                 "lon": "35.6800",
                 "knots": 16.4,
                 "heading": 330,
-                "sea_state": "Red Sea • Douglas 3 Moderate",
+                "sea_state": "Red Sea • Douglas 3 Moderate Swell",
                 "status": "EN ROUTE",
             },
             {
                 "day": 8,
                 "date": "2026-11-30",
-                "sector": "Suez Canal & Eastern Mediterranean Transit",
-                "title": "Red Sea & Suez Corridor Cleared into Mediterranean",
-                "text": "Vessel completed Red Sea and Suez Canal transit, entering westbound Mediterranean sea lane at 16.5 knots.",
+                "sector": "Suez Canal & Eastern Mediterranean",
+                "title": "Cleared Red Sea & Suez into Mediterranean Sea",
+                "text": "Past route leg: passed through the Suez Canal into the Mediterranean Sea on a westbound course.",
                 "lat": "31.2653",
                 "lon": "32.3019",
                 "knots": 16.5,
                 "heading": 292,
-                "sea_state": "Douglas 3 • Moderate Swell",
+                "sea_state": "Mediterranean Sea • Douglas 3 Moderate Swell",
                 "status": "EN ROUTE",
             },
             {
                 "day": 14,
                 "date": "2026-12-06",
-                "sector": "Strait of Gibraltar / Eastern North Atlantic",
-                "title": "Mediterranean Transit Completed — Entering Atlantic Crossing",
-                "text": "Cleared Gibraltar approach and established steady westbound trans-Atlantic course toward Americas corridor.",
+                "sector": "Strait of Gibraltar to Eastern North Atlantic",
+                "title": "Entered Open North Atlantic Ocean",
+                "text": "Past route leg: cleared the Strait of Gibraltar into the open North Atlantic Ocean.",
                 "lat": "35.9600",
                 "lon": "-5.6100",
                 "knots": 16.8,
                 "heading": 258,
-                "sea_state": "Douglas 4 • Atlantic Swell",
+                "sea_state": "North Atlantic Ocean • Douglas 4 Swell",
                 "status": "EN ROUTE",
             },
             {
                 "day": 21,
                 "date": "2026-12-14",
-                "sector": "Central-Western North Atlantic (LIVE VESSEL POSITION — DAY 21)",
-                "title": "Active Ship Transit — 21 Days Elapsed, 28 Days Remaining to Los Angeles",
-                "text": "Vessel departed Port Sudan (Red Sea) on Monday, Nov 23, 2026. Maintaining 16.5 knots westbound toward Panama Canal; 28 days remaining until scheduled arrival in Los Angeles on Monday, Jan 11, 2027.",
+                "sector": "Open North Atlantic Ocean (Day 21 of 49)",
+                "title": "At Sea — Day 21 Elapsed, 28 Days Remaining (Total Voyage: 49 Days)",
+                "text": "Current position on Monday, Dec 14, 2026: at sea in the North Atlantic Ocean (21 days elapsed from Nov 23, 2026; 28 days remaining in the 49-day voyage toward Los Angeles).",
                 "lat": "26.8500",
                 "lon": "-52.4000",
                 "knots": 16.5,
                 "heading": 252,
-                "sea_state": "Douglas 3 • Moderate Trade Swell",
+                "sea_state": "Open Ocean • Douglas 3 Moderate Swell",
                 "status": "EN ROUTE",
             },
             {
                 "day": 31,
                 "date": "2026-12-24",
-                "sector": "Panama Canal Transit Corridor (Upcoming Route Leg)",
-                "title": "Upcoming Isthmus Transit into Eastern Pacific",
-                "text": "Plotted ship route leg: upcoming Panama Canal lockage and entry into northbound Eastern Pacific corridor toward California.",
-                "lat": "8.9500",
-                "lon": "-79.5667",
-                "knots": 12.0,
-                "heading": 315,
-                "sea_state": "Canal Channel • Projected",
+                "sector": "Western Atlantic / Caribbean Approach (Day 31 of 49)",
+                "title": "Upcoming Ocean Leg — Approaching Caribbean & Panama Corridor",
+                "text": "Upcoming route leg (10 days after Dec 14): continuing westward across open ocean toward the Panama corridor.",
+                "lat": "14.5000",
+                "lon": "-68.5000",
+                "knots": 16.2,
+                "heading": 248,
+                "sea_state": "Open Ocean • Douglas 3 Moderate Swell",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 42,
+                "date": "2027-01-04",
+                "sector": "Eastern Pacific Ocean (3 Weeks from Today — Day 42 of 49)",
+                "title": "3 Weeks from Today (Jan 4, 2027) — Eastern Pacific Transit",
+                "text": "3-week mark from Dec 14, 2026 (Day 42 of 49 total days): transiting open Eastern Pacific waters with 7 days left in the 49-day voyage.",
+                "lat": "18.2000",
+                "lon": "-106.4000",
+                "knots": 16.5,
+                "heading": 318,
+                "sea_state": "Pacific Ocean • Douglas 3 Moderate Swell",
                 "status": "EN ROUTE",
             },
             {
                 "day": 49,
                 "date": "2027-01-11",
-                "sector": "Port of Los Angeles, California (Scheduled Destination — ETA Mon, Jan 11)",
-                "title": "Scheduled Terminal Arrival — Monday, January 11, 2027 (Not Yet Arrived)",
-                "text": "Destination port waypoint plotted on route. Vessel has not yet arrived; projected arrival at Port of Los Angeles is Monday, January 11, 2027.",
+                "sector": "Port of Los Angeles Approach (Day 49 of 49)",
+                "title": "End of 49-Day Voyage Window — Los Angeles Approach",
+                "text": "Day 49 of 49 total days (Monday, Jan 11, 2027): final plotted leg at the end of the 49-day transit window.",
                 "lat": "33.7405",
                 "lon": "-118.2720",
-                "knots": 16.5,
+                "knots": 16.0,
                 "heading": 325,
-                "sea_state": "San Pedro Bay • Destination Approach",
+                "sea_state": "Coastal Ocean • Douglas 2–3 Swell",
                 "status": "EN ROUTE",
             },
         ]
