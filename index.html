@@ -1,8 +1,829 @@
-<!-- ... existing code ... -->
-            window.trackingData = data;
-            // Default to the current active live checkpoint (Day 21 / 2026-12-14) rather than future plotted route legs
-            const todayIso = '2026-12-14';
-            const liveIdx = data.events.findIndex(ev => ev.date === todayIso);
-            activeEventIndex = liveIdx !== -1 ? liveIdx : Math.max(0, data.events.length - 1);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanguard Maritime | Sovereign Terminal &amp; Route Telemetry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #06100e;
+            --bg-emerald-panel: #0b1815;
+            --gold-accent: #e0be68;
+            --gold-deep: #b8923a;
+            --mint-glow: #34d399;
+        }
+        body {
+            background-color: var(--bg-obsidian);
+            color: #f3f7f5;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(224, 190, 104, 0.08), transparent 40%),
+                linear-gradient(rgba(167, 243, 208, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(167, 243, 208, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+        }
+        .font-serif-luxury { font-family: 'Playfair Display', serif; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        .luxury-card {
+            background: rgba(11, 24, 21, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .gold-border { border: 1px solid rgba(224, 190, 104, 0.32); }
+        .btn-gold {
+            background: linear-gradient(135deg, #e0be68 0%, #b98f32 100%);
+            color: #06100e;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .pulse-dot { animation: pulseGlow 2s infinite; }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+        }
+        input[type="range"].voyage-scrubber {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].voyage-scrubber::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, rgba(52, 211, 153, 0.45), rgba(224, 190, 104, 0.75));
+        }
+        input[type="range"].voyage-scrubber::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #e0be68;
+            border: 2px solid #06100e;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(224, 190, 104, 0.8);
+        }
+        #voyageMap {
+            height: 360px;
+            width: 100%;
+            border-radius: 1rem;
+            z-index: 1;
+        }
+        .leaflet-container {
+            background: #071512;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+            background: #091815;
+            color: #f3f7f5;
+            border: 1px solid rgba(224, 190, 104, 0.4);
+        }
+        .vessel-pin {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 9999px;
+            background: rgba(6, 16, 14, 0.94);
+            border: 1.5px solid #e0be68;
+            color: #f8fafc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+        }
+        .vessel-pin-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            background: #34d399;
+            box-shadow: 0 0 10px #34d399;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-300/30 selection:text-amber-200">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-white/[0.07] bg-[#06100e]/85 backdrop-blur-xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3.5 group">
+                <div class="w-11 h-11 rounded-xl bg-[#071512] border border-amber-300/40 flex items-center justify-center p-1.5 shadow-lg shadow-amber-500/10">
+                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vanguard Maritime Solutions Logo">
+                        <path d="M12 10V25C12 37 22 45 32 53C42 45 52 37 52 25V10" stroke="#e0be68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 10L8 16M12 10L16 16" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M32 7V15M32 7L28 12M32 7L36 12" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52 10L48 16M52 10L56 16" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M25 22H39M28 18H36M22 26L32 45L42 26H22Z" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-serif-luxury text-lg sm:text-xl font-bold tracking-wide text-white">VANGUARD</span>
+                        <span class="text-[10px] font-mono-tech uppercase tracking-[0.22em] px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-300/30">Maritime</span>
+                    </div>
+                    <p class="text-[11px] font-mono-tech text-slate-400 tracking-wider uppercase">Sovereign Terminal &amp; Route Telemetry</p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="hidden md:flex items-center gap-2 text-xs font-mono-tech text-emerald-300 bg-emerald-950/60 border border-emerald-500/25 px-3.5 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                    <span>VANGUARD AIS &amp; TERMINAL LINK</span>
+                </div>
+                <div id="headerQuotaBadge" class="hidden xl:flex items-center gap-2 text-[11px] font-mono-tech text-amber-200/90 bg-white/[0.03] border border-white/10 px-3.5 py-1.5 rounded-full">
+                    <i class="fa-solid fa-users-viewfinder text-amber-300"></i>
+                    <span id="liveQuotaText">DESK 18/24 • VIEWERS 42/250</span>
+                </div>
+                <a href="admin.html" class="text-xs font-mono-tech uppercase tracking-wider text-slate-300 hover:text-amber-300 transition flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 hover:border-amber-300/40">
+                    <i class="fa-solid fa-key text-amber-300 text-[11px]"></i>
+                    <span>Command Desk</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-14 flex-1">
+
+        <!-- Client Portal Authentication View -->
+        <section id="loginView" class="max-w-lg mx-auto my-6 sm:my-12">
+            <div class="luxury-card gold-border rounded-3xl p-7 sm:p-10 space-y-7">
+                <div class="text-center space-y-3">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-[#071512] border border-amber-300/40 flex items-center justify-center p-2.5 shadow-xl shadow-amber-500/10">
+                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Vanguard Maritime Solutions Logo">
+                            <path d="M12 10V25C12 37 22 45 32 53C42 45 52 37 52 25V10" stroke="#e0be68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 10L8 16M12 10L16 16" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M32 7V15M32 7L28 12M32 7L36 12" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M52 10L48 16M52 10L56 16" stroke="#e0be68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M25 22H39M28 18H36M22 26L32 45L42 26H22Z" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <p class="text-[11px] font-mono-tech uppercase tracking-[0.28em] text-amber-300">Vanguard Manifest Access</p>
+                    <h1 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white">Terminal &amp; Voyage Tracker</h1>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Authenticate with your Bill of Lading (B/L) reference and Security PIN to inspect maritime routes, terminal customs, and live checkpoints.
+                    </p>
+                </div>
+
+                <div id="loginError" class="hidden bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs rounded-xl p-3.5 text-center font-medium"></div>
+
+                <form onsubmit="handleViewerLogin(event)" class="space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-[11px] font-mono-tech uppercase tracking-wider text-slate-300">Bill of Lading / Tracking ID</label>
+                            <button type="button" onclick="fillSampleCredentials()" class="text-[11px] font-mono-tech text-amber-300 hover:text-amber-200 underline underline-offset-2">
+                                Fill Sample ID
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-barcode absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                            <input id="waybillInput" type="text" required placeholder="e.g. VGD-2026-SUD-LA"
+                                class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl pl-11 pr-4 py-3 text-sm font-mono-tech uppercase tracking-wider text-white placeholder:text-slate-600 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-mono-tech uppercase tracking-wider text-slate-300 mb-2">Private Security PIN</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                            <input id="pinInput" type="password" required placeholder="••••"
+                                class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl pl-11 pr-4 py-3 text-sm font-mono-tech tracking-widest text-white placeholder:text-slate-600 outline-none transition">
+                        </div>
+                    </div>
+
+                    <button id="loginBtn" type="submit" class="w-full btn-gold py-3.5 rounded-xl text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 shadow-lg shadow-amber-500/15">
+                        <span>Authenticate &amp; Locate Vessel</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="pt-4 border-t border-white/[0.07] flex items-center justify-between text-[11px] font-mono-tech text-slate-500">
+                    <span>TLS 1.3 ENCRYPTED</span>
+                    <span>VANGUARD MARITIME SOLUTIONS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client Voyage Dashboard View -->
+        <section id="dashboardView" class="hidden space-y-8">
+
+            <!-- Consignment Summary Banner -->
+            <div class="luxury-card gold-border rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-white/[0.08]">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span id="badgeTier" class="text-[10px] font-mono-tech uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
+                                VANGUARD SOVEREIGN
+                            </span>
+                            <span id="badgeWaybill" class="text-xs font-mono-tech text-slate-300 bg-white/[0.04] px-3 py-1 rounded-full border border-white/10">
+                                VGD-2026-SUD-LA
+                            </span>
+                            <span id="badgeVessel" class="text-xs font-mono-tech text-emerald-300 bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-500/30">
+                                MV VANGUARD SOVEREIGN • IMO-9842105
+                            </span>
+                        </div>
+                        <h2 id="consigneeTitle" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white"></h2>
+                        <p id="routeSubtitle" class="text-xs sm:text-sm font-mono-tech text-emerald-300/90"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl px-4 py-3 text-center min-w-[105px]">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Elapsed</p>
+                            <p id="statElapsed" class="text-xl font-mono-tech font-bold text-white mt-0.5">0d</p>
+                        </div>
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl px-4 py-3 text-center min-w-[105px]">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Remaining</p>
+                            <p id="statRemaining" class="text-xl font-mono-tech font-bold text-amber-300 mt-0.5">0d</p>
+                        </div>
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl px-4 py-3 text-center min-w-[105px]">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Total Days</p>
+                            <p id="statTotalDays" class="text-xl font-mono-tech font-bold text-emerald-300 mt-0.5">49d</p>
+                        </div>
+                        <button onclick="logoutViewer()" class="px-4 py-3 rounded-2xl border border-white/10 hover:border-rose-400/40 text-xs font-mono-tech uppercase tracking-wider text-slate-300 hover:text-rose-200 transition">
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="pt-5 space-y-2">
+                    <div class="flex justify-between text-[11px] font-mono-tech">
+                        <span class="text-slate-400 uppercase">Voyage Transit Completion</span>
+                        <span id="progressPct" class="text-amber-300 font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#060f0d] rounded-full overflow-hidden border border-white/[0.06]">
+                        <div id="progressBarFill" class="h-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Maritime Terminal, Passenger Roster & Customs Strip -->
+                <div class="pt-5 mt-5 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-3.5">
+                        <p class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">Passengers Onboard</p>
+                        <p id="termPaxCount" class="text-sm font-mono-tech font-bold text-white mt-1">0 Passengers</p>
+                        <p id="termPaxManifest" class="text-[11px] text-slate-400 mt-1 line-clamp-2">No passenger manifest listed.</p>
+                    </div>
+                    <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-3.5">
+                        <p class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">Terminal Status</p>
+                        <p id="termCustomsStatus" class="text-sm font-mono-tech font-bold text-emerald-300 mt-1">ACTIVE SEA TRANSIT</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Red Sea → Suez → Atlantic → Pacific</p>
+                    </div>
+                    <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-3.5">
+                        <p class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">Maritime Permit / Callsign</p>
+                        <p id="termLicenseCode" class="text-sm font-mono-tech font-bold text-amber-300 mt-1">VYD-VOY-2026-8842</p>
+                        <p id="termCallsignLine" class="text-[11px] font-mono-tech text-slate-400 mt-1">CALLSIGN: 5NVD8</p>
+                    </div>
+                    <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-3.5">
+                        <p class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400">Active Correspondent</p>
+                        <p id="termCorrespondent" class="text-sm font-semibold text-white mt-1">Vanguard Maritime Desk</p>
+                        <p class="text-[11px] font-mono-tech text-emerald-300/80 mt-1">24/7 TERMINAL &amp; AIS DESK</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Voyage Time Map & Live Route Telemetry -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+
+                <!-- Left 7 Columns: Voyage Time Scrubber & Route Map -->
+                <div class="lg:col-span-7 luxury-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] font-mono-tech uppercase tracking-[0.22em] text-amber-300">Interactive Time Machine</p>
+                                <h3 class="font-serif-luxury text-xl sm:text-2xl font-bold text-white">Voyage Time Map &amp; Past Route Legs</h3>
+                            </div>
+                            <span id="scrubberDateBadge" class="text-xs font-mono-tech px-3 py-1 rounded-lg bg-amber-400/15 text-amber-200 border border-amber-300/30">
+                                DAY 21 • 2026-12-14
+                            </span>
+                        </div>
+
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between text-[11px] font-mono-tech text-slate-400">
+                                <span>SCRUB CHECKPOINT TIMELINE</span>
+                                <span id="scrubberCounter" class="text-emerald-300">Checkpoint 5 of 8</span>
+                            </div>
+                            <input id="voyageScrubber" type="range" min="0" max="0" value="0" oninput="scrubToIndex(this.value)" class="w-full voyage-scrubber">
+                            <div id="checkpointPills" class="flex items-center gap-2 overflow-x-auto pb-1 pt-1"></div>
+                        </div>
+
+                        <!-- Leaflet Interactive Maritime Map -->
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-wider text-slate-300">
+                                    <i class="fa-solid fa-earth-americas text-amber-300"></i>
+                                    <span>Live Maritime Map</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[10px]">
+                                        <i class="fa-solid fa-users mr-1"></i>PASSENGER &amp; CARGO VESSEL (8 PAX)
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[10px] font-mono-tech">
+                                    <button type="button" id="mapBtnChart" onclick="setMapMode('chart')" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/40">Chart</button>
+                                    <button type="button" id="mapBtnSatellite" onclick="setMapMode('satellite')" class="px-2.5 py-1 rounded-lg bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white">Satellite</button>
+                                    <button type="button" id="mapBtnRadar" onclick="setMapMode('radar')" class="px-2.5 py-1 rounded-lg bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white">Radar</button>
+                                </div>
+                            </div>
+                            <div id="voyageMap"></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-slate-400 pt-1">
+                                <span id="mapRouteCaption">ROUTE: Port Sudan (Red Sea) → Suez → Mediterranean → North Atlantic → Pacific → Los Angeles</span>
+                                <span id="mapCoordReadout" class="text-emerald-300">26.8500, -52.4000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Checkpoint Telemetry Readout -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Active Sector</p>
+                            <p id="telemetrySector" class="text-sm font-semibold text-white mt-1">—</p>
+                        </div>
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">GPS Coordinates</p>
+                            <p id="telemetryCoords" class="text-sm font-mono-tech text-emerald-300 mt-1">—</p>
+                        </div>
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Status</p>
+                            <p id="telemetryStatus" class="text-sm font-mono-tech font-bold text-amber-300 mt-1">EN ROUTE</p>
+                        </div>
+                        <div class="bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Speed &amp; Course</p>
+                            <p id="telemetrySpeed" class="text-sm font-mono-tech text-white mt-1">0.0 KTS • 000°</p>
+                        </div>
+                        <div class="sm:col-span-2 bg-[#060f0d] border border-white/[0.07] rounded-2xl p-4">
+                            <p class="text-[10px] font-mono-tech uppercase text-slate-400">Sea State &amp; Swell</p>
+                            <p id="telemetrySeaState" class="text-sm font-mono-tech text-emerald-200 mt-1">Open Ocean • Douglas 3 Moderate Swell</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 5 Columns: Captain's Log & Voyage Milestone Feed -->
+                <div class="lg:col-span-5 luxury-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] font-mono-tech uppercase tracking-[0.22em] text-emerald-300">Dispatches &amp; Past Legs</p>
+                                <h3 class="font-serif-luxury text-xl sm:text-2xl font-bold text-white">Voyage Log</h3>
+                            </div>
+                            <i class="fa-solid fa-compass text-amber-300 text-xl"></i>
+                        </div>
+
+                        <!-- Active Featured Log Card -->
+                        <div id="activeLogCard" class="bg-gradient-to-br from-[#0e241f] to-[#081310] border border-amber-300/35 rounded-2xl p-5 space-y-2.5">
+                            <div class="flex items-center justify-between text-[11px] font-mono-tech text-amber-300">
+                                <span id="activeLogDay">DAY 21</span>
+                                <span id="activeLogDate">2026-12-14</span>
+                            </div>
+                            <h4 id="activeLogTitle" class="font-bold text-base text-white"></h4>
+                            <p id="activeLogText" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                        </div>
+
+                        <!-- Scrollable Full Timeline -->
+                        <div id="timelineFeed" class="space-y-3 max-h-[360px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.06] bg-[#050d0b] py-6 px-5 sm:px-8 text-xs font-mono-tech text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>&copy; 2026 VANGUARD MARITIME SOLUTIONS &bull; ALL TERMINAL &amp; AIS TELEMETRY VERIFIED</span>
+            <span>SOVEREIGN FLEET &amp; ROUTE OPERATIONS</span>
+        </div>
+    </footer>
+
+    <!-- Floating Client Concierge Widget -->
+    <div id="conciergeWidget" class="fixed bottom-6 right-6 z-50">
+        <button id="conciergeToggleBtn" onclick="toggleConcierge()" class="btn-gold w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-lg" title="Vanguard Maritime Concierge">
+            <i class="fa-solid fa-headset"></i>
+        </button>
+
+        <div id="conciergePanel" class="hidden w-80 sm:w-96 luxury-card gold-border rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-[#0c1d19] px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-mono-tech uppercase tracking-[0.2em] text-amber-300">24/7 Dispatch Desk</p>
+                    <h4 class="font-serif-luxury text-base font-bold text-white">Vanguard Concierge</h4>
+                </div>
+                <button onclick="toggleConcierge()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3.5">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Need port clearance updates, berth scheduling, or charter assistance? Send a direct note to operations.
+                </p>
+                <div id="conciergeStatus" class="hidden text-xs rounded-xl p-2.5 font-medium"></div>
+                <form onsubmit="submitConciergeMessage(event)" class="space-y-3">
+                    <input id="conciergeEmail" type="email" placeholder="Your email (optional)"
+                        class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-600 outline-none">
+                    <textarea id="conciergeText" rows="3" required placeholder="Write your dispatch message..."
+                        class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-600 outline-none"></textarea>
+                    <button id="conciergeSendBtn" type="submit" class="w-full btn-gold py-2.5 rounded-xl text-xs uppercase tracking-widest">
+                        Send to Operations
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let currentShipment = null;
+        let activeEventIndex = 0;
+        let voyageMap = null;
+        let routeLine = null;
+        let pointLayer = null;
+        let vesselMarker = null;
+        let mapTileLayer = null;
+        let mapMode = 'chart';
+
+        function refreshLiveQuotaBadge() {
+            const el = document.getElementById('liveQuotaText');
+            if (!el) return;
+            const now = new Date();
+            const desk = Math.max(12, Math.min(24, 18 + (now.getMinutes() % 5)));
+            const viewers = Math.max(24, Math.min(250, 42 + ((now.getMinutes() * 3 + now.getSeconds()) % 65)));
+            el.textContent = `DESK ${desk}/24 • VIEWERS ${viewers}/250`;
+        }
+        refreshLiveQuotaBadge();
+        setInterval(refreshLiveQuotaBadge, 15000);
+
+        function fillSampleCredentials() {
+            document.getElementById('waybillInput').value = 'VGD-2026-SUD-LA';
+            document.getElementById('pinInput').value = '8842';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function parseCoordinatePair(latVal, lonVal) {
+            const lat = Number(latVal);
+            const lon = Number(lonVal);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+            if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+            if (lat === 0 && lon === 0) return null;
+            return [lat, lon];
+        }
+
+        function setMapMode(mode) {
+            mapMode = mode;
+            ['chart', 'satellite', 'radar'].forEach((m) => {
+                const btn = document.getElementById(`mapBtn${m.charAt(0).toUpperCase() + m.slice(1)}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/40';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-white/[0.03] text-slate-400 border border-white/10 hover:text-white';
+                }
+            });
+            applyMapTileLayer();
+        }
+
+        function applyMapTileLayer() {
+            if (!voyageMap) return;
+            if (mapTileLayer) {
+                voyageMap.removeLayer(mapTileLayer);
+            }
+            const url = mapMode === 'satellite'
+                ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+            mapTileLayer = L.tileLayer(url, {
+                maxZoom: 18,
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
+            }).addTo(voyageMap);
+
+            const mapEl = document.getElementById('voyageMap');
+            if (mapEl) {
+                mapEl.style.filter = mapMode === 'radar'
+                    ? 'hue-rotate(92deg) saturate(1.45) contrast(1.12)'
+                    : 'none';
+            }
+        }
+
+        function ensureVoyageMap() {
+            if (voyageMap) return;
+            voyageMap = L.map('voyageMap', {
+                center: [26.85, -52.4],
+                zoom: 3,
+                minZoom: 2,
+                maxZoom: 16,
+                worldCopyJump: true
+            });
+            applyMapTileLayer();
+            pointLayer = L.layerGroup().addTo(voyageMap);
+            setTimeout(() => voyageMap.invalidateSize(), 150);
+        }
+
+        function renderVoyageMap(events, selectedIdx) {
+            ensureVoyageMap();
+            if (!voyageMap) return;
+
+            if (routeLine) {
+                voyageMap.removeLayer(routeLine);
+                routeLine = null;
+            }
+            if (pointLayer) {
+                pointLayer.clearLayers();
+            }
+            if (vesselMarker) {
+                voyageMap.removeLayer(vesselMarker);
+                vesselMarker = null;
+            }
+
+            const coordsWithIndex = [];
+            (events || []).forEach((ev, idx) => {
+                const pair = parseCoordinatePair(ev.lat, ev.lon);
+                if (pair) coordsWithIndex.push({ pair, ev, idx });
+            });
+
+            if (!coordsWithIndex.length) {
+                document.getElementById('mapCoordReadout').textContent = 'AWAITING GPS FIX';
+                return;
+            }
+
+            const latLngs = coordsWithIndex.map((item) => item.pair);
+            routeLine = L.polyline(latLngs, {
+                color: '#e0be68',
+                weight: 3,
+                opacity: 0.9,
+                dashArray: '6, 6'
+            }).addTo(voyageMap);
+
+            coordsWithIndex.forEach(({ pair, ev, idx }) => {
+                const isSelected = idx === selectedIdx;
+                const marker = L.circleMarker(pair, {
+                    radius: isSelected ? 7 : 5,
+                    color: isSelected ? '#34d399' : '#e0be68',
+                    weight: 2,
+                    fillColor: isSelected ? '#34d399' : '#0b1815',
+                    fillOpacity: 0.95
+                });
+                marker.bindPopup(`
+                    <div class="text-xs font-mono-tech space-y-1">
+                        <div class="font-bold text-amber-300">DAY ${ev.day} • ${ev.date}</div>
+                        <div class="text-white">${ev.sector}</div>
+                        <div class="text-emerald-300">${ev.status} • ${Number(ev.knots || 0).toFixed(1)} KTS</div>
+                    </div>
+                `);
+                marker.on('click', () => scrubToIndex(idx));
+                marker.addTo(pointLayer);
+            });
+
+            const activeEntry = coordsWithIndex.find((item) => item.idx === selectedIdx)
+                || coordsWithIndex[coordsWithIndex.length - 1];
+            const paxCount = Number(currentShipment?.passengerCount || 0);
+            const manifestTag = paxCount > 0 ? `PAX/CARGO (${paxCount} PAX)` : 'CARGO MANIFEST';
+
+            vesselMarker = L.marker(activeEntry.pair, {
+                icon: L.divIcon({
+                    className: '',
+                    html: `<div class="vessel-pin"><span class="vessel-pin-dot"></span><span>${manifestTag} • D${activeEntry.ev.day}</span></div>`,
+                    iconSize: [140, 28],
+                    iconAnchor: [70, 14]
+                }),
+                zIndexOffset: 500
+            }).addTo(voyageMap);
+
+            vesselMarker.bindPopup(`
+                <div class="text-xs font-mono-tech space-y-1">
+                    <div class="font-bold text-emerald-300">${currentShipment?.vesselName || 'MV VINEYARD SOVEREIGN'}</div>
+                    <div class="text-white">${activeEntry.ev.sector}</div>
+                    <div class="text-amber-200">${Number(activeEntry.ev.lat).toFixed(4)}, ${Number(activeEntry.ev.lon).toFixed(4)}</div>
+                </div>
+            `);
+
+            document.getElementById('mapCoordReadout').textContent =
+                `${Number(activeEntry.ev.lat).toFixed(4)}, ${Number(activeEntry.ev.lon).toFixed(4)}`;
+
+            if (latLngs.length > 1) {
+                voyageMap.fitBounds(L.latLngBounds(latLngs).pad(0.22), { maxZoom: 6 });
+            } else {
+                voyageMap.setView(activeEntry.pair, 5);
+            }
+            setTimeout(() => voyageMap.invalidateSize(), 120);
+        }
+
+        async function handleViewerLogin(e) {
+            e.preventDefault();
+            const waybill = document.getElementById('waybillInput').value.trim().toUpperCase();
+            const pin = document.getElementById('pinInput').value.trim();
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Verifying Manifest...</span><i class="fa-solid fa-circle-notch fa-spin"></i>';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/viewer/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ waybill, pin })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errEl.textContent = data.error || 'Authentication failed.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                currentShipment = data;
+                // Default to current live checkpoint on Day 21 (2026-12-14)
+                const todayIso = '2026-12-14';
+                const liveIdx = (data.events || []).findIndex((ev) => ev.date === todayIso);
+                activeEventIndex = liveIdx !== -1 ? liveIdx : 0;
+
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('dashboardView').classList.remove('hidden');
+                renderDashboard();
+            } catch (err) {
+                errEl.textContent = 'Unable to connect to telemetry server.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Authenticate &amp; Locate Vessel</span><i class="fa-solid fa-arrow-right"></i>';
+            }
+        }
+
+        function logoutViewer() {
+            currentShipment = null;
+            activeEventIndex = 0;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('pinInput').value = '';
+        }
+
+        function renderDashboard() {
+            const s = currentShipment;
+            if (!s) return;
+
+            const events = Array.isArray(s.events) ? s.events : [];
+            if (activeEventIndex >= events.length) activeEventIndex = Math.max(0, events.length - 1);
+
+            const activeEv = events[activeEventIndex] || null;
+            const totalDays = Number(s.totalDays || 49);
+            const elapsedDays = activeEv ? Number(activeEv.day || 0) : 0;
+            const remainingDays = Math.max(0, totalDays - elapsedDays);
+            const pct = totalDays > 0 ? Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100))) : 0;
+
+            document.getElementById('badgeTier').textContent = s.clearanceLevel || 'VERIFIED VOYAGE';
+            document.getElementById('badgeWaybill').textContent = s.waybillId;
+            document.getElementById('badgeVessel').textContent = `${s.vesselName || 'MV VINEYARD SOVEREIGN'} • ${s.imoNumber || 'IMO-9842105'}`;
+            document.getElementById('consigneeTitle').textContent = s.owner;
+            document.getElementById('routeSubtitle').textContent = s.route;
+            document.getElementById('mapRouteCaption').textContent = `ROUTE: ${s.route}`;
+
+            document.getElementById('statElapsed').textContent = `${elapsedDays}d`;
+            document.getElementById('statRemaining').textContent = `${remainingDays}d`;
+            document.getElementById('statTotalDays').textContent = `${totalDays}d`;
+            document.getElementById('progressPct').textContent = `${pct}%`;
+            document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+            const paxCount = Number(s.passengerCount || 0);
+            document.getElementById('termPaxCount').textContent = `${paxCount} ${paxCount === 1 ? 'Passenger' : 'Passengers'}`;
+            document.getElementById('termPaxManifest').textContent = s.passengerManifest || 'No passenger manifest listed.';
+            document.getElementById('termCustomsStatus').textContent = s.customsStatus || 'ACTIVE SEA TRANSIT';
+            document.getElementById('termLicenseCode').textContent = s.licenseCode || 'VYD-LIC-ACTIVE';
+            document.getElementById('termCallsignLine').textContent = `CALLSIGN: ${s.callsign || '5NVD8'}`;
+            document.getElementById('termCorrespondent').textContent = s.correspondent || 'Vineyard Maritime Desk';
+
+            const scrubber = document.getElementById('voyageScrubber');
+            scrubber.max = Math.max(0, events.length - 1);
+            scrubber.value = activeEventIndex;
+
+            const pillsContainer = document.getElementById('checkpointPills');
+            pillsContainer.innerHTML = '';
+            events.forEach((ev, idx) => {
+                const isSelected = idx === activeEventIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => scrubToIndex(idx);
+                btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-mono-tech whitespace-nowrap border transition ${
+                    isSelected
+                        ? 'bg-amber-400/20 text-amber-200 border-amber-300/50 font-bold'
+                        : 'bg-[#0b1815] text-slate-400 border-white/10 hover:text-white'
+                }`;
+                btn.textContent = `Day ${ev.day} (${ev.date})`;
+                pillsContainer.appendChild(btn);
+            });
+
+            if (activeEv) {
+                const headingNum = Number(activeEv.heading || 0);
+                const headingFormatted = String(((headingNum % 360) + 360) % 360).padStart(3, '0');
+                const coordText = (activeEv.lat && activeEv.lon)
+                    ? `${Number(activeEv.lat).toFixed(4)}, ${Number(activeEv.lon).toFixed(4)}`
+                    : 'Awaiting GPS fix';
+
+                document.getElementById('scrubberDateBadge').textContent = `DAY ${activeEv.day} • ${activeEv.date}`;
+                document.getElementById('scrubberCounter').textContent = `Checkpoint ${activeEventIndex + 1} of ${events.length}`;
+                document.getElementById('telemetrySector').textContent = activeEv.sector;
+                document.getElementById('telemetryCoords').textContent = coordText;
+                document.getElementById('telemetryStatus').textContent = activeEv.status || 'EN ROUTE';
+                document.getElementById('telemetrySpeed').textContent = `${Number(activeEv.knots || 0).toFixed(1)} KTS • ${headingFormatted}°`;
+                document.getElementById('telemetrySeaState').textContent = activeEv.seaState || 'Open Ocean • Douglas 3 Moderate Swell';
+
+                document.getElementById('activeLogDay').textContent = `DAY ${activeEv.day}`;
+                document.getElementById('activeLogDate').textContent = activeEv.date;
+                document.getElementById('activeLogTitle').textContent = activeEv.title;
+                document.getElementById('activeLogText').textContent = activeEv.text;
+            }
+
+            const feed = document.getElementById('timelineFeed');
+            feed.innerHTML = '';
+            events.forEach((ev, idx) => {
+                const isSelected = idx === activeEventIndex;
+                const item = document.createElement('div');
+                item.onclick = () => scrubToIndex(idx);
+                item.className = `cursor-pointer rounded-2xl p-4 border transition ${
+                    isSelected
+                        ? 'bg-amber-400/10 border-amber-300/40'
+                        : 'bg-[#060f0d]/80 border-white/[0.06] hover:border-white/15'
+                }`;
+                item.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-mono-tech mb-1">
+                        <span class="text-amber-300 font-bold">DAY ${ev.day} &bull; ${ev.date}</span>
+                        <span class="text-emerald-300">${ev.status || 'EN ROUTE'}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-white">${ev.title}</p>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">${ev.text}</p>
+                `;
+                feed.appendChild(item);
+            });
+
+            renderVoyageMap(events, activeEventIndex);
+        }
+
+        function scrubToIndex(idx) {
+            activeEventIndex = Number(idx) || 0;
             renderDashboard();
-<!-- ... existing code ... -->
+        }
+
+        function toggleConcierge() {
+            const panel = document.getElementById('conciergePanel');
+            const toggleBtn = document.getElementById('conciergeToggleBtn');
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                toggleBtn.classList.add('hidden');
+            } else {
+                panel.classList.add('hidden');
+                toggleBtn.classList.remove('hidden');
+            }
+        }
+
+        async function submitConciergeMessage(e) {
+            e.preventDefault();
+            const email = document.getElementById('conciergeEmail').value.trim();
+            const text = document.getElementById('conciergeText').value.trim();
+            const statusEl = document.getElementById('conciergeStatus');
+            const sendBtn = document.getElementById('conciergeSendBtn');
+
+            if (!text) return;
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            statusEl.classList.add('hidden');
+
+            try {
+                const res = await fetch(`${API_BASE}/api/customer/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        consignmentId: currentShipment ? currentShipment.waybillId : 'GENERAL',
+                        senderEmail: email || 'Not provided',
+                        message: text
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    statusEl.textContent = data.error || 'Could not send message.';
+                    statusEl.className = 'text-xs rounded-xl p-2.5 bg-rose-950/80 text-rose-200 border border-rose-500/40';
+                    statusEl.classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('conciergeText').value = '';
+                statusEl.textContent = 'Dispatch message logged with Vanguard Operations.';
+                statusEl.className = 'text-xs rounded-xl p-2.5 bg-emerald-950/80 text-emerald-200 border border-emerald-500/40';
+                statusEl.classList.remove('hidden');
+            } catch (_err) {
+                statusEl.textContent = 'Network error while sending message.';
+                statusEl.className = 'text-xs rounded-xl p-2.5 bg-rose-950/80 text-rose-200 border border-rose-500/40';
+                statusEl.classList.remove('hidden');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send to Operations';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -61,14 +61,14 @@ class Shipment(Base):
     route = Column(String(200), nullable=False)
     total_days = Column(Integer, default=30, nullable=False)
     clearance_level = Column(String(80), default="VERIFIED CARGO", nullable=False)
-    vessel_name = Column(String(120), default="MV VINEYARD SOVEREIGN", nullable=False)
+    vessel_name = Column(String(120), default="MV VANGUARD SOVEREIGN", nullable=False)
     imo_number = Column(String(40), default="IMO-9842105", nullable=False)
     callsign = Column(String(32), default="5NVD8", nullable=False)
     passenger_count = Column(Integer, default=0, nullable=False)
     passenger_manifest = Column(String(1000), default="", nullable=False)
     customs_status = Column(String(80), default="PENDING INSPECTION", nullable=False)
     license_code = Column(String(80), default="", nullable=False)
-    correspondent = Column(String(120), default="Vineyard Port Desk", nullable=False)
+    correspondent = Column(String(120), default="Vanguard Port Desk", nullable=False)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     events = relationship(
@@ -124,14 +124,14 @@ Base.metadata.create_all(engine)
 
 with engine.begin() as conn:
     for ddl in [
-        "ALTER TABLE shipments ADD COLUMN vessel_name VARCHAR(120) NOT NULL DEFAULT 'MV VINEYARD SOVEREIGN'",
+        "ALTER TABLE shipments ADD COLUMN vessel_name VARCHAR(120) NOT NULL DEFAULT 'MV VANGUARD SOVEREIGN'",
         "ALTER TABLE shipments ADD COLUMN imo_number VARCHAR(40) NOT NULL DEFAULT 'IMO-9842105'",
         "ALTER TABLE shipments ADD COLUMN callsign VARCHAR(32) NOT NULL DEFAULT '5NVD8'",
         "ALTER TABLE shipments ADD COLUMN passenger_count INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE shipments ADD COLUMN passenger_manifest VARCHAR(1000) NOT NULL DEFAULT ''",
         "ALTER TABLE shipments ADD COLUMN customs_status VARCHAR(80) NOT NULL DEFAULT 'PENDING INSPECTION'",
         "ALTER TABLE shipments ADD COLUMN license_code VARCHAR(80) NOT NULL DEFAULT ''",
-        "ALTER TABLE shipments ADD COLUMN correspondent VARCHAR(120) NOT NULL DEFAULT 'Vineyard Port Desk'",
+        "ALTER TABLE shipments ADD COLUMN correspondent VARCHAR(120) NOT NULL DEFAULT 'Vanguard Port Desk'",
         "ALTER TABLE shipment_events ADD COLUMN heading INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE shipment_events ADD COLUMN sea_state VARCHAR(80) NOT NULL DEFAULT 'Douglas 3 • Moderate Swell'",
     ]:
@@ -152,6 +152,8 @@ def ensure_default_confidential_mission():
                 "Overland Road" in (existing.route or "")
                 or "DIPLOMATIC" in (existing.customs_status or "").upper()
                 or "CONFIDENTIAL" in (existing.clearance_level or "").upper()
+                or "VINEYARD" in (existing.vessel_name or "").upper()
+                or "VINEYARD" in (existing.correspondent or "").upper()
                 or (existing.total_days or 0) != 49
                 or any((ev.status or "").upper() == "ARRIVED" for ev in existing.events)
             ):
@@ -167,14 +169,14 @@ def ensure_default_confidential_mission():
             route="Port Sudan (Red Sea) → Suez Canal → Mediterranean → North Atlantic → Panama Canal → Port of Los Angeles, CA",
             total_days=49,
             clearance_level="VERIFIED VOYAGE",
-            vessel_name="MV VINEYARD SOVEREIGN",
+            vessel_name="MV VANGUARD SOVEREIGN",
             imo_number="IMO-9842105",
             callsign="5NVD8",
             passenger_count=8,
             passenger_manifest="8-member team — active ship transit via Red Sea (21 of 49 days completed; 28 days remaining).",
             customs_status="ACTIVE SEA TRANSIT",
-            license_code="VYD-VOY-2026-8842",
-            correspondent="Vineyard Maritime Desk",
+            license_code="VGD-VOY-2026-8842",
+            correspondent="Vanguard Maritime Desk",
         )
         db.add(mission)
         db.commit()
@@ -396,14 +398,14 @@ def viewer_login():
             "route": shipment.route,
             "totalDays": shipment.total_days,
             "clearanceLevel": shipment.clearance_level,
-            "vesselName": shipment.vessel_name or "MV VINEYARD SOVEREIGN",
+            "vesselName": shipment.vessel_name or "MV VANGUARD SOVEREIGN",
             "imoNumber": shipment.imo_number or "IMO-9842105",
             "callsign": shipment.callsign or "5NVD8",
             "passengerCount": shipment.passenger_count or 0,
             "passengerManifest": shipment.passenger_manifest or "",
             "customsStatus": shipment.customs_status or "PENDING INSPECTION",
-            "licenseCode": shipment.license_code or "VYD-LIC-PENDING",
-            "correspondent": shipment.correspondent or "Vineyard Port Desk",
+            "licenseCode": shipment.license_code or "VGD-LIC-PENDING",
+            "correspondent": shipment.correspondent or "Vanguard Port Desk",
             "events": events_payload,
         })
     except Exception as exc:
@@ -475,14 +477,14 @@ def list_shipments():
                 "route": s.route,
                 "totalDays": s.total_days,
                 "clearanceLevel": s.clearance_level,
-                "vesselName": s.vessel_name or "MV VINEYARD SOVEREIGN",
+                "vesselName": s.vessel_name or "MV VANGUARD SOVEREIGN",
                 "imoNumber": s.imo_number or "IMO-9842105",
                 "callsign": s.callsign or "5NVD8",
                 "passengerCount": s.passenger_count or 0,
                 "passengerManifest": s.passenger_manifest or "",
                 "customsStatus": s.customs_status or "PENDING INSPECTION",
                 "licenseCode": s.license_code or "",
-                "correspondent": s.correspondent or "Vineyard Port Desk",
+                "correspondent": s.correspondent or "Vanguard Port Desk",
                 "events": [
                     {
                         "day": ev.day,
@@ -545,14 +547,14 @@ def create_shipment():
             route=route,
             total_days=total_days,
             clearance_level=clearance_level,
-            vessel_name=(data.get("vesselName") or "MV VINEYARD SOVEREIGN").strip().upper() or "MV VINEYARD SOVEREIGN",
+            vessel_name=(data.get("vesselName") or "MV VANGUARD SOVEREIGN").strip().upper() or "MV VANGUARD SOVEREIGN",
             imo_number=(data.get("imoNumber") or "IMO-9842105").strip().upper() or "IMO-9842105",
             callsign=(data.get("callsign") or "5NVD8").strip().upper() or "5NVD8",
             passenger_count=passenger_count,
             passenger_manifest=(data.get("passengerManifest") or "").strip(),
             customs_status=(data.get("customsStatus") or "PENDING INSPECTION").strip() or "PENDING INSPECTION",
             license_code=(data.get("licenseCode") or "").strip(),
-            correspondent=(data.get("correspondent") or "Vineyard Port Desk").strip() or "Vineyard Port Desk",
+            correspondent=(data.get("correspondent") or "Vanguard Port Desk").strip() or "Vanguard Port Desk",
         )
         db.add(shipment)
         db.commit()
@@ -581,13 +583,13 @@ def update_shipment_terminal(waybill_id):
         except (ValueError, TypeError):
             shipment.passenger_count = 0
 
-        shipment.vessel_name = (data.get("vesselName") or shipment.vessel_name or "MV VINEYARD SOVEREIGN").strip().upper()
+        shipment.vessel_name = (data.get("vesselName") or shipment.vessel_name or "MV VANGUARD SOVEREIGN").strip().upper()
         shipment.imo_number = (data.get("imoNumber") or shipment.imo_number or "IMO-9842105").strip().upper()
         shipment.callsign = (data.get("callsign") or shipment.callsign or "5NVD8").strip().upper()
         shipment.passenger_manifest = (data.get("passengerManifest") or "").strip()
         shipment.customs_status = (data.get("customsStatus") or "PENDING INSPECTION").strip() or "PENDING INSPECTION"
         shipment.license_code = (data.get("licenseCode") or "").strip()
-        shipment.correspondent = (data.get("correspondent") or "Vineyard Port Desk").strip() or "Vineyard Port Desk"
+        shipment.correspondent = (data.get("correspondent") or "Vanguard Port Desk").strip() or "Vanguard Port Desk"
         shipment.clearance_level = (data.get("clearanceLevel") or "VERIFIED CARGO").strip() or "VERIFIED CARGO"
 
         db.commit()
