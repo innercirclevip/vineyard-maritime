@@ -140,6 +140,155 @@ with engine.begin() as conn:
         except Exception:
             pass
 
+
+def ensure_default_confidential_mission():
+    """Auto-seed the Sudan -> Los Angeles MISSION CONFIDENTIAL record on Render startup if missing."""
+    db = SessionLocal()
+    try:
+        waybill_id = "VGD-2026-SUD-LA"
+        if db.query(Shipment).filter_by(waybill_id=waybill_id).first():
+            return
+
+        mission = Shipment(
+            waybill_id=waybill_id,
+            pin_hash=generate_password_hash("8842"),
+            owner="Confidential Consultation Delegation",
+            route="Sudan (Overland Road) → Port Sudan → Red Sea / Suez / Atlantic / Panama → Los Angeles, CA",
+            total_days=49,
+            clearance_level="MISSION CONFIDENTIAL",
+            vessel_name="MV VINEYARD SOVEREIGN",
+            imo_number="IMO-9842105",
+            callsign="5NVD8",
+            passenger_count=8,
+            passenger_manifest="8-member confidential consultation team — active transit (not yet arrived; ETA Monday, Jan 11, 2027).",
+            customs_status="DIPLOMATIC / MISSION CLEARANCE",
+            license_code="VYD-MC-2026-8842",
+            correspondent="Vineyard Executive Maritime Liaison",
+        )
+        db.add(mission)
+        db.commit()
+
+        checkpoints = [
+            {
+                "day": 1,
+                "date": "2026-11-23",
+                "sector": "Sudan Interior Staging — Overland Road Departure",
+                "title": "Mission Departure & Escorted Road Transfer Initiated",
+                "text": "Consultation team departed interior Sudan via escorted overland convoy toward Red Sea embarkation terminal.",
+                "lat": "15.5007",
+                "lon": "32.5599",
+                "knots": 0.0,
+                "heading": 48,
+                "sea_state": "Overland Road Corridor • Clear",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 3,
+                "date": "2026-11-25",
+                "sector": "Port Sudan Red Sea Terminal — Vessel Embarkation",
+                "title": "Overland Leg Completed & Maritime Embarkation Verified",
+                "text": "Team cleared port embarkation protocols and boarded MV VINEYARD SOVEREIGN for northbound Red Sea transit.",
+                "lat": "19.6158",
+                "lon": "37.2164",
+                "knots": 0.0,
+                "heading": 335,
+                "sea_state": "Harbor Basin • Calm",
+                "status": "BERTHED",
+            },
+            {
+                "day": 8,
+                "date": "2026-11-30",
+                "sector": "Suez Canal & Eastern Mediterranean Transit",
+                "title": "Red Sea & Suez Corridor Cleared into Mediterranean",
+                "text": "Vessel completed northbound Red Sea and Suez transit, entering westward Mediterranean sea lane at 16.5 knots.",
+                "lat": "31.2653",
+                "lon": "32.3019",
+                "knots": 16.5,
+                "heading": 292,
+                "sea_state": "Douglas 3 • Moderate Swell",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 14,
+                "date": "2026-12-06",
+                "sector": "Strait of Gibraltar / Eastern North Atlantic",
+                "title": "Mediterranean Transit Completed — Entering Atlantic Crossing",
+                "text": "Cleared Gibraltar approach and established steady westbound trans-Atlantic course toward Americas corridor.",
+                "lat": "35.9600",
+                "lon": "-5.6100",
+                "knots": 16.8,
+                "heading": 258,
+                "sea_state": "Douglas 4 • Atlantic Swell",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 21,
+                "date": "2026-12-14",
+                "sector": "Central-Western North Atlantic (LIVE VESSEL POSITION — DAY 21)",
+                "title": "Active Transit — 21 Days Elapsed, 28 Days Remaining to Los Angeles",
+                "text": "Team is actively en route at sea (departed Monday, Nov 23, 2026). Maintaining 16.5 knots westbound toward Caribbean/Panama approach; 28 days remaining until scheduled arrival in Los Angeles on Monday, Jan 11, 2027.",
+                "lat": "26.8500",
+                "lon": "-52.4000",
+                "knots": 16.5,
+                "heading": 252,
+                "sea_state": "Douglas 3 • Moderate Trade Swell",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 31,
+                "date": "2026-12-24",
+                "sector": "Panama Canal Transit Corridor (Upcoming Route Leg)",
+                "title": "Upcoming Isthmus Transit into Eastern Pacific",
+                "text": "Plotted route leg: upcoming Panama Canal lockage and entry into northbound Eastern Pacific corridor toward California.",
+                "lat": "8.9500",
+                "lon": "-79.5667",
+                "knots": 12.0,
+                "heading": 315,
+                "sea_state": "Canal Channel • Projected",
+                "status": "EN ROUTE",
+            },
+            {
+                "day": 49,
+                "date": "2027-01-11",
+                "sector": "Port of Los Angeles, California (Scheduled Destination — ETA Mon, Jan 11)",
+                "title": "Scheduled Terminal Arrival — Monday, January 11, 2027 (Not Yet Arrived)",
+                "text": "Destination terminal waypoint plotted on route. Team has not yet arrived; projected arrival at Port of Los Angeles is Monday, January 11, 2027.",
+                "lat": "33.7405",
+                "lon": "-118.2720",
+                "knots": 16.5,
+                "heading": 325,
+                "sea_state": "San Pedro Bay • Destination Approach",
+                "status": "EN ROUTE",
+            },
+        ]
+
+        for cp in checkpoints:
+            db.add(
+                ShipmentEvent(
+                    waybill_id=waybill_id,
+                    day=cp["day"],
+                    date=cp["date"],
+                    sector=cp["sector"],
+                    title=cp["title"],
+                    text=cp["text"],
+                    lat=cp["lat"],
+                    lon=cp["lon"],
+                    knots=cp["knots"],
+                    heading=cp["heading"],
+                    sea_state=cp["sea_state"],
+                    status=cp["status"],
+                )
+            )
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        print(f"Default mission seed warning: {exc}")
+    finally:
+        db.close()
+
+
+ensure_default_confidential_mission()
+
 # ASGI wrapper for running with Uvicorn (e.g., uvicorn app:asgi_app --host 0.0.0.0 --port 3000)
 asgi_app = WsgiToAsgi(app)
 
@@ -189,6 +338,9 @@ def viewer_login():
 
         if not waybill or not pin:
             return jsonify({"error": "Tracking ID and Access PIN are required."}), 400
+
+        if waybill == "VGD-2026-SUD-LA":
+            ensure_default_confidential_mission()
 
         shipment = db.query(Shipment).filter_by(waybill_id=waybill).first()
         if not shipment:
