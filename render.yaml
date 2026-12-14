@@ -1,7 +1,7 @@
 services:
 
 type: web
-name: vineyard-maritime
+name: vanguard-maritime
 runtime: python
 buildCommand: pip install -r requirements.txt
 startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
