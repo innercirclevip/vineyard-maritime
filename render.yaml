@@ -8,7 +8,7 @@ startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
 envVars:
 
 key: PYTHON_VERSION
-value: 3.12.0
+value: "3.12.0"
 
 key: JWT_SECRET
 generateValue: true

@@ -47,7 +47,7 @@
             z-index: 10;
         }
         .ocean-water-tiles {
-            filter: hue-rotate(188deg) saturate(2.1) brightness(0.76) contrast(1.18);
+            filter: hue-rotate(15deg) saturate(1.8) brightness(0.68) contrast(1.25);
         }
         .leaflet-container {
             background: #062133 !important;
@@ -294,6 +294,7 @@
                             <span id="mapSpotLabel">ACTIVE SPOT: STEP 5 (DAY 21)</span>
                         </div>
                         <div id="mapCoordOverlay" class="text-slate-300">26.8500° N, 52.4000° W • 16.5 KTS</div>
+                        <div id="mapCalcOverlay" class="text-amber-300/95">LEG: 0.0 NM • ETA NEXT: --</div>
                     </div>
                 </div>
             </div>
@@ -626,11 +627,16 @@
             const coordStr = formatCoord(ev.lat, ev.lon);
             const knots = Number(ev.knots) || 0;
             const heading = Number(ev.heading) || 0;
+            const totalNm = calcCumulativeDistanceNm(events, events.length - 1);
+            const elapsedNm = calcCumulativeDistanceNm(events, activeEventIndex);
+            const legMetrics = calcLegMetrics(events, activeEventIndex, knots);
+
             document.getElementById('liveCoordsDisplay').textContent = coordStr;
             document.getElementById('liveSeaStateDisplay').textContent = ev.seaState || 'Open Ocean • Douglas 3 Swell';
-            document.getElementById('speedHeadingDisplay').textContent = `${knots.toFixed(1)} KTS • HDG ${heading}°`;
+            document.getElementById('speedHeadingDisplay').textContent = `${knots.toFixed(1)} KTS • HDG ${heading}° • ${elapsedNm.toFixed(0)}/${totalNm.toFixed(0)} NM`;
             document.getElementById('mapSpotLabel').textContent = `ACTIVE SPOT: STEP ${activeEventIndex + 1} (DAY ${currentDay})`;
             document.getElementById('mapCoordOverlay').textContent = `${coordStr} • ${knots.toFixed(1)} KTS`;
+            document.getElementById('mapCalcOverlay').textContent = legMetrics.overlayText;
 
             document.querySelectorAll('[data-step-pill]').forEach((btn, i) => {
                 if (i < activeEventIndex) {
@@ -652,6 +658,15 @@
                 const isPast = idx < selectedIdx;
                 const isCurrent = idx === selectedIdx;
                 const tag = isCurrent ? 'ACTIVE SPOT' : isPast ? 'COMPLETED LEG' : 'PLOTTED LEG';
+                const legDist = idx > 0
+                    ? calcLegDistanceNm(events[idx - 1].lat, events[idx - 1].lon, ev.lat, ev.lon)
+                    : 0;
+                const legHours = legDist > 0 && (Number(ev.knots) || 0) > 0
+                    ? legDist / Number(ev.knots)
+                    : 0;
+                const calcSummary = idx > 0
+                    ? `Leg: ${legDist.toFixed(0)} NM (~${legHours.toFixed(1)}h @ ${Number(ev.knots || 0).toFixed(1)} kts)`
+                    : 'Origin Departure';
                 const cardClass = isCurrent
                     ? 'bg-emerald-950/55 border-amber-300/60 shadow-lg'
                     : isPast
@@ -669,12 +684,60 @@
                         <p class="text-xs sm:text-sm font-bold text-white">${ev.title}</p>
                         <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${ev.text}</p>
                         <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech text-sky-300/90">
-                            <span>${ev.sector}</span>
+                            <span>${ev.sector} • ${calcSummary}</span>
                             <span>${formatCoord(ev.lat, ev.lon)}</span>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        // Haversine great-circle distance in nautical miles (Earth mean radius = 3440.065 NM)
+        function calcLegDistanceNm(lat1, lon1, lat2, lon2) {
+            const aLat = parseFloat(lat1);
+            const aLon = parseFloat(lon1);
+            const bLat = parseFloat(lat2);
+            const bLon = parseFloat(lon2);
+            if ([aLat, aLon, bLat, bLon].some(Number.isNaN)) return 0;
+
+            const toRad = (deg) => (deg * Math.PI) / 180;
+            const dLat = toRad(bLat - aLat);
+            const dLon = toRad(bLon - aLon);
+            const h =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+            return 3440.065 * c;
+        }
+
+        function calcCumulativeDistanceNm(events, upToIdx) {
+            let total = 0;
+            const limit = Math.min(events.length - 1, Math.max(0, upToIdx));
+            for (let i = 1; i <= limit; i += 1) {
+                total += calcLegDistanceNm(events[i - 1].lat, events[i - 1].lon, events[i].lat, events[i].lon);
+            }
+            return total;
+        }
+
+        function calcLegMetrics(events, currentIdx, currentKnots) {
+            const prevLegNm = currentIdx > 0
+                ? calcLegDistanceNm(events[currentIdx - 1].lat, events[currentIdx - 1].lon, events[currentIdx].lat, events[currentIdx].lon)
+                : 0;
+            const hasNext = currentIdx < events.length - 1;
+            const nextLegNm = hasNext
+                ? calcLegDistanceNm(events[currentIdx].lat, events[currentIdx].lon, events[currentIdx + 1].lat, events[currentIdx + 1].lon)
+                : 0;
+            const speed = Number(currentKnots) > 0 ? Number(currentKnots) : 15.0;
+            const nextHours = hasNext ? nextLegNm / speed : 0;
+            const nextDays = (nextHours / 24).toFixed(1);
+
+            return {
+                prevLegNm,
+                nextLegNm,
+                overlayText: hasNext
+                    ? `PREV LEG: ${prevLegNm.toFixed(0)} NM • NEXT LEG: ${nextLegNm.toFixed(0)} NM (~${nextHours.toFixed(0)}h / ${nextDays}d @ ${speed.toFixed(1)} KTS)`
+                    : `PREV LEG: ${prevLegNm.toFixed(0)} NM • FINAL PLOT REACHED`
+            };
         }
 
         function renderVoyageMap(events, selectedIdx) {

@@ -58,9 +58,6 @@
                 <p class="text-[11px] font-mono-tech uppercase tracking-[0.25em] text-amber-300">Vanguard Bridge</p>
                 <h1 class="font-serif-luxury text-2xl font-bold text-white">Vanguard Command Desk</h1>
             </div>
-                <p class="text-[11px] font-mono-tech uppercase tracking-[0.25em] text-amber-300">Vineyard Bridge</p>
-                <h1 class="font-serif-luxury text-2xl font-bold text-white">Vineyard Command Desk</h1>
-            </div>
 
             <p id="adminErr" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 p-3 rounded-xl text-center"></p>
 
@@ -121,38 +118,24 @@
                     <span class="text-[10px] font-mono-tech text-amber-300 uppercase">Manifest Entry</span>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <input id="newWaybill" required placeholder="Tracking ID (VGD-2026-101)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newPin" required placeholder="Client Access PIN" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                </div>
-                <input id="newOwner" required placeholder="Consignee / Client Name" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
-                <input id="newRoute" required placeholder="Maritime Route (e.g. Apapa Terminal, Lagos → Rotterdam)" class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
-                <div class="grid grid-cols-3 gap-3">
-                    <input id="newVesselName" placeholder="Vessel (MV VANGUARD)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newImo" placeholder="IMO (IMO-9842105)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newCallsign" placeholder="Callsign (5NVD8)" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <input id="newDays" type="number" value="30" placeholder="Est. Voyage Days" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newTier" value="VANGUARD SOVEREIGN" placeholder="Clearance Tier" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <input id="newDays" type="number" value="30" placeholder="Est. Voyage Days" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newTier" value="VINEYARD SOVEREIGN" placeholder="Clearance Tier" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newDays" type="number" value="49" placeholder="Est. Voyage Days" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newTier" value="MISSION CONFIDENTIAL" placeholder="Clearance Tier" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <input id="newLicense" placeholder="Maritime License / Permit #" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
-                    <input id="newCorrespondent" placeholder="Active Correspondent" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                    <input id="newCorrespondent" value="Vanguard Maritime Desk" placeholder="Active Correspondent" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <input id="newPaxCount" type="number" min="0" value="0" placeholder="Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                    <input id="newPaxCount" type="number" min="0" value="8" placeholder="Personnel / Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
                     <select id="newCustoms" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-xs font-mono-tech outline-none">
+                        <option value="RECLAMATION CONSIGNMENT CARGO">RECLAMATION CONSIGNMENT CARGO</option>
                         <option value="PENDING INSPECTION">PENDING INSPECTION</option>
                         <option value="CUSTOMS CLEARED">CUSTOMS CLEARED</option>
                         <option value="BONDED TRANSIT">BONDED TRANSIT</option>
                         <option value="PORT HOLD">PORT HOLD</option>
                     </select>
                 </div>
-                <textarea id="newPaxManifest" rows="2" placeholder="Passenger roster / customs clearance notes..." class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none"></textarea>
+                <textarea id="newPaxManifest" rows="2" placeholder="Mission confidential personnel & reclamation consignment cargo notes..." class="w-full bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none"></textarea>
                 <button type="submit" class="w-full btn-gold py-3.5 rounded-xl text-xs uppercase tracking-[0.18em]">Create Manifest Record</button>
             </form>
 
@@ -219,14 +202,15 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input id="termPaxCount" type="number" min="0" placeholder="Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
+                <input id="termPaxCount" type="number" min="0" placeholder="Personnel / Passenger Count" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm font-mono-tech outline-none">
                 <select id="termCustoms" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-xs font-mono-tech outline-none">
+                    <option value="RECLAMATION CONSIGNMENT CARGO">RECLAMATION CONSIGNMENT CARGO</option>
                     <option value="PENDING INSPECTION">PENDING INSPECTION</option>
                     <option value="CUSTOMS CLEARED">CUSTOMS CLEARED</option>
                     <option value="BONDED TRANSIT">BONDED TRANSIT</option>
                     <option value="PORT HOLD">PORT HOLD</option>
                 </select>
-                <input id="termPaxManifest" placeholder="Passenger names / customs clearance notes" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
+                <input id="termPaxManifest" placeholder="Mission confidential personnel & reclamation consignment cargo notes" class="bg-[#060f0d] border border-white/10 focus:border-amber-300/70 rounded-xl p-3 text-sm outline-none">
             </div>
 
             <button type="submit" class="btn-gold px-6 py-3 rounded-xl text-xs uppercase tracking-[0.18em]">
@@ -237,7 +221,7 @@
         <!-- Active Consignments Table -->
         <div class="luxury-card rounded-2xl p-6 sm:p-7">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-serif-luxury text-xl font-bold text-white">Active Vineyard Manifests</h2>
+                <h2 class="font-serif-luxury text-xl font-bold text-white">Active Vanguard Manifests</h2>
                 <span class="text-xs font-mono-tech text-slate-400" id="fleetCount">0 ACTIVE</span>
             </div>
             <div class="overflow-x-auto">
@@ -313,7 +297,7 @@
                 localStorage.setItem('vanguard_admin_token', token);
                 showAdmin();
             } catch (e) {
-                err.innerText = 'Cannot reach backend. Ensure node server.js (npm start) is running.';
+                err.innerText = 'Cannot reach backend. Ensure the Vanguard server is running.';
                 err.classList.remove('hidden');
             }
         }
@@ -398,10 +382,10 @@
             document.getElementById('termImo').value = found.imoNumber || 'IMO-9842105';
             document.getElementById('termCallsign').value = found.callsign || '5NVD8';
             document.getElementById('termLicense').value = found.licenseCode || '';
-            document.getElementById('termCorrespondent').value = found.correspondent || 'Vanguard Port Desk';
-            document.getElementById('termTier').value = found.clearanceLevel || 'VANGUARD SOVEREIGN';
+            document.getElementById('termCorrespondent').value = found.correspondent || 'Vanguard Maritime Desk';
+            document.getElementById('termTier').value = found.clearanceLevel || 'MISSION CONFIDENTIAL';
             document.getElementById('termPaxCount').value = found.passengerCount || 0;
-            document.getElementById('termCustoms').value = found.customsStatus || 'PENDING INSPECTION';
+            document.getElementById('termCustoms').value = found.customsStatus || 'RECLAMATION CONSIGNMENT CARGO';
             document.getElementById('termPaxManifest').value = found.passengerManifest || '';
         }
 
