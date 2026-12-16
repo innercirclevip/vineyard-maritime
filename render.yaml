@@ -1,5 +1,4 @@
 services:
-<<<<<<< HEAD
 
 type: web
 name: vanguard-maritime
@@ -22,7 +21,6 @@ sync: false
 
 key: DATABASE_URL
 sync: false
-=======
   - type: web
     name: house-of-crypto-puredgetrade
     runtime: python
@@ -42,4 +40,3 @@ sync: false
         sync: false
       - key: ADMIN_GATE_TOKEN
         value: hoc-vault
->>>>>>> ab320327811c9a2822cf8640013abe1c16943f5e
