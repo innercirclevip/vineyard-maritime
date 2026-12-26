@@ -38,6 +38,7 @@
         }
         .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
         #routeMap { background: #071923; min-height: 360px; z-index: 1; }
+        .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(0.85) contrast(0.95) saturate(0.85); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -420,8 +421,12 @@
         function initMap(events) {
             if (!map) {
                 map = L.map('routeMap', { zoomControl: true }).setView([12.9, -73.2], 3);
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; OpenStreetMap &copy; CARTO',
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors',
+                    maxZoom: 18
+                }).addTo(map);
+                L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenSeaMap',
                     maxZoom: 18
                 }).addTo(map);
             }
